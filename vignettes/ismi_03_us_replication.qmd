@@ -1,0 +1,441 @@
+---
+title: "The index for the United States: replication of Lansing and Shapiro (2026)"
+author: "Muhammad Yaseen"
+date: last-modified
+format:
+  html:
+    self-contained: true
+    number-sections: true
+    toc: true
+    toc-depth: 3
+    highlight-style: pygments
+    code-tools: true
+    html-math-method: mathjax
+vignette: >
+  %\VignetteIndexEntry{The index for the United States}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+{{< include _ismi-macros.md >}}
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse   = TRUE
+  , comment    = " "
+  , fig.width  = 7
+  , fig.height = 4.2
+  , dev        = if (knitr::is_latex_output()) "tikz" else "svg"
+  , sanitize   = knitr::is_latex_output()
+  )
+# PDF version: figures are TikZ pictures typeset by LaTeX in the font of the document (S+ and S- in TeX), and
+# tables made with ismi_table() get booktabs rules
+if (knitr::is_latex_output()) {
+  options(
+      ismi.tex                  = TRUE
+    , tikzDefaultEngine         = "xetex"
+    , tikzSanitizeCharacters    = c("%", "&", "#")
+    , tikzReplacementCharacters = c("\\%", "\\&", "\\#")
+    , tikzMetricsDictionary     = file.path(tempdir(), "ismi-tikz-metrics")
+    )
+}
+if (requireNamespace("ismi", quietly = TRUE)) library(ismi) else
+  pkgload::load_all(export_all = FALSE, helpers = FALSE, quiet = TRUE)
+library(data.table)
+library(ggplot2)
+options(ismi.threads = 2)
+```
+
+# Data
+
+The package ships the data of this vignette: `ismi_us_pce`, the monthly price indices and nominal expenditures of
+120 PCE categories from the BEA Underlying Detail tables 2.4.4U and 2.4.5U (January 1959 to September 2026), and
+`ismi_us_macro`, the controls of the paper from FRED and Shiller. They were downloaded in December 2026; the code
+that downloads them again is
+
+```{r, eval = FALSE}
+Sys.setenv(BEA_API_KEY = "your-key")
+grid <- ismi_months("1959-01-01", "2026-09-01")
+us <-
+  ismi_us_categories(
+      grid        = grid
+    , key         = Sys.getenv("BEA_API_KEY")
+    , cache_dir   = "data/raw"
+    , depth       = 4
+    , transparent = "^Household consumption expenditures"
+    , override    = NULL
+    )
+macro <-
+  ismi_us_controls(
+      grid         = grid
+    , shiller_file = "data/raw/ie_data.xls"
+    , cache_dir    = "data/raw"
+    )
+```
+
+or, from a folder of earlier downloads, `ismi_us_load(dir = "data")`.
+
+The categories are the fourth level of the BEA tree plus leaves that stop earlier. The BEA does not report the
+indentation of its lines, so the tree is inferred from the additivity of the expenditures; this rule gives 120
+categories, against 130 in the paper, whose hand selection is not published. A different set can be given through
+`override`. "Less:" lines enter with negative expenditures, so the weights add up to total PCE.
+
+```{r}
+ismi_us_pce
+head(ismi_us_pce$items, 8)
+table(ismi_us_pce$items$group)
+```
+
+The S&P 500 is Shiller's monthly average of daily closes, extended after September 2023 with FRED's daily series
+averaged by month; over their 81 common months the two agree to four decimals.
+
+# The index (Figure 1)
+
+```{r}
+x <-
+  ismi(
+      prices      = ismi_us_pce
+    , window      = 120
+    , window_type = "rolling"
+    , benchmark   = "ar"
+    , p           = 1
+    , rule        = "consecutive"
+    , k           = 3
+    , min_size    = 0
+    , weight_lag  = 1
+    , start       = "1969-01-01"
+    , K           = 5
+    , threads     = 2
+    )
+x
+```
+
+```{r}
+#| label: fig-us-index
+#| fig-cap: "ISMI and 12-month PCE inflation (top); positive and negative momentum shares (bottom). United States, 1969-2026."
+#| fig-height: 7
+ismi_plot(
+    x         = x
+  , inflation = ismi_us_macro[, .(date, pi12)]
+  , panel     = c("index", "components", "both")[3]
+  )
+```
+
+The index runs high in the inflations of the 1970s, in 2008 and in 2021-22, and low in the disinflations of the early
+1980s, in 1986 (the collapse of oil prices), in 2009 and in 2020. Selected months:
+
+```{r}
+D <- merge(ismi_us_macro, x$data, by = "date")
+D[date %in% as.Date(c("1974-06-01", "1980-03-01", "1986-06-01", "2009-03-01", "2020-05-01", "2022-06-01",
+                      "2024-06-01", "2026-09-01")), .(date, pi12, S_pos, S_neg, ISMI)]
+```
+
+## Runs of each length (Figure A2)
+
+```{r}
+rs <-
+  ismi_run_shares(
+      x    = x
+    , kmax = 5
+    )
+rs
+```
+
+At $k = 3$ the shares are close to the paper's 0.13 and 0.17, and above $2^{-3} = 0.125$: residuals of one sign
+cluster more than independent shocks would make them.
+
+## Goods and services (Figure A4)
+
+The group of each category is its branch of the BEA tree (`items$group`).
+
+```{r}
+#| label: fig-us-groups
+#| fig-cap: "ISMI of goods and of services, with weights renormalized within each group."
+g <-
+  ismi_by_group(
+      x      = x
+    , groups = ismi_us_pce$items$group
+    , k      = 3
+    )
+ismi_plot_groups(
+    g = g
+  )
+```
+
+## The aggregate indicator (Figures A1 and A5)
+
+```{r}
+#| label: fig-us-agg
+#| fig-cap: "Momentum indicator of aggregate PCE inflation (top) and the rolling AR(1) persistence of aggregate inflation (bottom)."
+#| fig-height: 5.5
+agg <-
+  ismi_aggregate(
+      pi      = ismi_us_macro$pi1
+    , dates   = ismi_us_macro$date
+    , window  = 120
+    , p       = 1
+    , k       = 3
+    , start   = "1969-01-01"
+    , threads = 1
+    )
+table(agg$ISMI_agg)
+long <- melt(agg[!is.na(ISMI_agg)], id.vars = "date", measure.vars = c("ISMI_agg", "rho", "alpha"))
+ggplot(long, aes(date, value)) +
+  geom_hline(yintercept = 0, colour = "grey40", linewidth = 0.3) +
+  geom_line(colour = ismi_palette()[["ismi"]], linewidth = 0.4) +
+  facet_wrap(
+      facets   = ~variable
+    , ncol     = 1
+    , scales   = "free_y"
+    , labeller = as_labeller(
+          if (knitr::is_latex_output()) {
+            c(ISMI_agg = "Aggregate momentum indicator", rho = "$\\rho$", alpha = "$\\alpha$")
+          } else {
+            c(ISMI_agg = "Aggregate momentum indicator", rho = "rho", alpha = "alpha")
+          }
+        )
+    ) +
+  labs(x = NULL, y = NULL) +
+  theme_ismi()
+```
+
+# In-sample forecasts (Table 1)
+
+12-month inflation $h = 12, 24, 36$ months ahead on current inflation, the momentum measures and the controls of
+the paper, with Newey-West errors ($h - 1$ lags), each horizon on a common sample.
+
+```{r}
+ctrl <- c("pi3", "infexp", "unrate", "oil", "sp500", "inc_growth", "spread", "tcu", "tcu_growth", "ip_growth", "rec")
+specs <- list(
+    "pi12"
+  , c("pi12", "S_pos", "S_neg")
+  , c("pi12", "ISMI")
+  , c("pi12", ctrl)
+  , c("pi12", "S_pos", "S_neg", ctrl)
+  , c("pi12", "ISMI", ctrl)
+  )
+res <- list()
+for (h in c(12, 24, 36)) {
+  res <- c(res,
+    ismi_insample(
+        data        = D
+      , h           = h
+      , specs       = specs
+      , target      = "pi12"
+      , sample_vars = c("pi12", ctrl, "S_pos", "S_neg", "ISMI")
+      , start       = "1969-01-01"
+      , end         = NULL
+      ))
+}
+tab1 <-
+  ismi_reg_table(
+      res    = res
+    , rows   = c("pi12", "S_pos", "S_neg", "ISMI")
+    , labels = c("Inflation (12m)", "S+", "S-", "ISMI")
+    , extra  = list(Controls = rep(rep(c("No", "Yes"), each = 3), 3),
+                    Horizon = rep(c("12m", "24m", "36m"), each = 6))
+    )
+ismi_table(
+    x       = tab1
+  , columns = c(1, 2:7)
+  , caption = "Horizon 12 months"
+  )
+ismi_table(
+    x       = tab1
+  , columns = c(1, 8:13)
+  , caption = "Horizon 24 months"
+  )
+ismi_table(
+    x       = tab1
+  , columns = c(1, 14:19)
+  , caption = "Horizon 36 months"
+  )
+```
+
+# The price level after an index surprise (Figure 2)
+
+Local projections of the PCE price level (equation 9) on $\ISMI_t$, $S^+_t$ and $S^-_t$, each with 12 of its own lags
+and current and 12 lags of every control, scaled to a one-standard-deviation surprise, HC1 errors.
+
+```{r}
+#| label: fig-us-lp
+#| fig-cap: "Response of the PCE price level (percent) to a one-standard-deviation surprise, with 68 and 90 percent bands."
+#| fig-width: 9
+#| fig-height: 3.6
+irf <- rbindlist(lapply(c("ISMI", "S_pos", "S_neg"), function(v)
+  ismi_lp_price(
+      data     = D
+    , var      = v
+    , price    = "p_pce"
+    , controls = c("pi12", ctrl)
+    , horizons = 0:60
+    , L        = 12
+    , start    = "1969-01-01"
+    , end      = NULL
+    , scale    = c("sd", "unit")[1]
+    )))
+irf[, var := factor(var, c("ISMI", "S_pos", "S_neg"), c("ISMI", "S+", "S-"))]
+irf[h %in% c(12, 24, 36, 48, 60), .(var, h, b = round(b, 2), se = round(se, 2), n)]
+ismi_plot_irf(
+    irf   = irf
+  , ylab  = "Percent"
+  , xlab  = "Months after the surprise"
+  , level = 0.90
+  )
+```
+
+# Out-of-sample forecasts (Tables 2 and 3)
+
+Forecasts of 12-month inflation $h$ months ahead from the predictors (current values and $L$ lags), with and without
+the index, from expanding windows that start in January 1970, for the paper's whole grid: $h \in \{12, 18, 24, 30,
+36\}$, $L \in \{0, 1, 3, 6, 12\}$ and initial windows of 10, 15 and 20 years. For each horizon and lag order one pass
+gives the forecasts of all three initial windows. The recession indicator is left out (footnote 18 of the paper).
+
+```{r}
+oos <-
+  ismi_oos_compare(
+      data      = D
+    , target    = "pi12"
+    , base_vars = c("pi12", setdiff(ctrl, "rec"))
+    , add_var   = "ISMI"
+    , horizons  = c(12, 18, 24, 30, 36)
+    , lags      = c(0, 1, 3, 6, 12)
+    , n_init    = c(120, 180, 240)
+    , start     = "1970-01-01"
+    , method    = c("ols", "ridge")
+    , grid      = 10^seq(-4, 4, length.out = 25)
+    , n_val     = 60
+    )
+```
+
+Table 2: the RMSFE of least squares with the index over that without it (below 1 favours the index).
+
+```{r}
+ismi_table(
+    x = ismi_oos_table(
+            oos    = oos
+          , method = "ols"
+          , what   = "vs_without"
+          )
+  )
+ols <- oos[method == "ols" & !is.na(stat)]
+c(index_wins = sum(ols$stat < 1), comparisons = nrow(ols))
+```
+
+Table 3: the percentage change in RMSFE from adding the index to ridge regression with a recursively chosen penalty
+(Panel A), and of ridge with the index against the random walk (Panel B).
+
+```{r}
+ismi_table(
+    x = ismi_oos_table(oos = oos, method = "ridge", what = "vs_without")
+  )
+ismi_table(
+    x = ismi_oos_table(oos = oos, method = "ridge", what = "vs_rw")
+  )
+rid <- oos[method == "ridge" & !is.na(stat)]
+c(panel_a = mean(rid$stat), panel_b = mean(rid$stat_rw))
+```
+
+The paper reports that the index lowers the RMSFE in 64 of 70 OLS comparisons, an average change of $-1.4$ percent
+in Panel A and $+3.8$ percent in Panel B. With 120 automatically selected categories instead of the paper's 130, the
+first two are close and the third differs. The p values are from the Diebold-Mariano test with $h - 1$ Bartlett lags
+(`**` $p < 0.05$, `*` $p < 0.10$).
+
+# The index after external shocks (Figure 3)
+
+The response of the index (in percentage points) to the attempted disinflations of Romer and Romer (October 1979,
+May 1981, December 1988) and September 2022, coded as a dummy, with 12 lags of the index and of the recession
+indicator (equation 11), Newey-West errors with $h + 1$ lags.
+
+```{r}
+#| label: fig-us-romer
+#| fig-cap: "Response of ISMI (percentage points) to an attempted disinflation."
+D[, ISMI_pp := 100 * ISMI]
+rr <- as.numeric(D$date %in% as.Date(c("1979-10-01", "1981-05-01", "1988-12-01", "2022-09-01")))
+irf_rr <-
+  ismi_lp_shock(
+      data     = D
+    , y        = "ISMI_pp"
+    , shock    = rr
+    , controls = "rec"
+    , horizons = 0:36
+    , L        = 12
+    , start    = "1969-01-01"
+    , end      = NULL
+    )
+ismi_plot_irf(
+    irf   = irf_rr
+  , ylab  = "ISMI (percentage points)"
+  , xlab  = "Months after the shock"
+  , level = 0.90
+  )
+```
+
+The oil supply news shock of Känzig (2021) for panel (b) is not shipped; with it in a file of two columns (`date`,
+`shock`), the same call with `shock = s / sd(s, na.rm = TRUE)` draws the panel.
+
+# Robustness
+
+## Run lengths and weightings (Tables A2 and A4)
+
+The 12-month-ahead in-sample coefficient of the index with all controls, for runs of 2 to 4 and for the three
+alternative weightings; all come from the stored residuals without refitting.
+
+```{r}
+rob <- function(idx, label) {
+  Dk <- merge(ismi_us_macro, idx, by = "date")
+  r <-
+    ismi_insample(
+        data        = Dk
+      , h           = 12
+      , specs       = list(c("pi12", "ISMI", ctrl))
+      , target      = "pi12"
+      , sample_vars = c("pi12", ctrl, "ISMI")
+      , start       = "1969-01-01"
+      , end         = NULL
+      )[[1]]
+  data.table(index = label, b = r$b[["ISMI"]], se = r$coef$se[r$coef$term == "ISMI"], adj_r2 = r$ar2)
+}
+ismi_table(x = rbind(
+    rob(ismi_variant(x, k = 2), "k = 2")
+  , rob(x$data, "k = 3 (baseline)")
+  , rob(ismi_variant(x, k = 4), "k = 4")
+  , rob(ismi_variant(x, k = 3, scheme = "shock_size"), "weighted by shock size")
+  , rob(ismi_variant(x, k = 3, scheme = "rho"), "weighted by 1/(1 - rho)")
+  , rob(ismi_variant(x, k = 3, scheme = "alpha"), "weighted by 1 - alpha")
+  ), digits = 3)
+```
+
+## Other benchmarks: AR(3) and BIC-selected order
+
+```{r}
+x3 <-
+  ismi(
+      prices = ismi_us_pce
+    , p      = 3
+    , start  = "1969-01-01"
+    )
+xb <-
+  ismi(
+      prices    = ismi_us_pce
+    , benchmark = "ar_bic"
+    , p_max     = 4
+    , start     = "1969-01-01"
+    )
+stats::cor(cbind(AR1 = x$data$ISMI, AR3 = x3$data$ISMI, BIC = xb$data$ISMI), use = "complete.obs")
+table(xb$roll$order[xb$dates >= as.Date("1969-01-01"), ])
+```
+```
+
+# References
+
+Känzig, D. R. (2021). The macroeconomic effects of oil supply news. *American Economic Review* 111, 1092-1125.
+
+Lansing, K. J. and Shapiro, A. H. (2026). Measuring inflation shock momentum. Federal Reserve Bank of San Francisco
+Working Paper 2026-10. <https://doi.org/10.24148/wp2026-10>
+
+The dates of the attempted disinflations are those of Romer and Romer as listed by Lansing and Shapiro (2026).

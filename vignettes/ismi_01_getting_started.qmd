@@ -1,0 +1,375 @@
+---
+title: "Getting started with ismi"
+author: "Muhammad Yaseen"
+date: last-modified
+format:
+  html:
+    self-contained: true
+    number-sections: true
+    toc: true
+    toc-depth: 3
+    highlight-style: pygments
+    code-tools: true
+    html-math-method: mathjax
+vignette: >
+  %\VignetteIndexEntry{Getting started with ismi}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+{{< include _ismi-macros.md >}}
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse   = TRUE
+  , comment    = " "
+  , fig.width  = 7
+  , fig.height = 4.2
+  , dev        = if (knitr::is_latex_output()) "tikz" else "svg"
+  , sanitize   = knitr::is_latex_output()
+  )
+# PDF version: figures are TikZ pictures typeset by LaTeX in the font of the document (S+ and S- in TeX), and
+# tables made with ismi_table() get booktabs rules
+if (knitr::is_latex_output()) {
+  options(
+      ismi.tex                  = TRUE
+    , tikzDefaultEngine         = "xetex"
+    , tikzSanitizeCharacters    = c("%", "&", "#")
+    , tikzReplacementCharacters = c("\\%", "\\&", "\\#")
+    , tikzMetricsDictionary     = file.path(tempdir(), "ismi-tikz-metrics")
+    )
+}
+if (requireNamespace("ismi", quietly = TRUE)) library(ismi) else
+  pkgload::load_all(export_all = FALSE, helpers = FALSE, quiet = TRUE)
+options(ismi.threads = 2)
+```
+
+# What the package does
+
+The Inflation Shock Momentum Index (ISMI) of Lansing and Shapiro (2026) is the expenditure-weighted share of consumer
+spending categories whose inflation has run above a benchmark for three periods in a row, minus the share whose
+inflation has run below it for three periods in a row:
+$$
+\ISMI_t = \sum_i\omega_{i,t}M^+_{i,t} - \sum_i\omega_{i,t}M^-_{i,t}.
+$$
+The package builds the index for any country, monthly or quarterly, with every design choice as an option, in
+compiled code; evaluates it with the tests of the paper in one call; reads statistics-office files; and has a
+browser application (`ismi_app()`).
+
+| Vignette | Content |
+|---|---|
+| Getting started | this page: the workflow |
+| Theory | every formula, with proofs and numerical checks |
+| United States | the paper's tables and figures on the shipped BEA data |
+| Pakistan | the analysis on the PBS consumer price index |
+| Any country | panels from files, quarterly data, hierarchies, control recipes, method options |
+| The application | the pages of `ismi_app()` |
+| Speed | timings and accuracy of the computations |
+
+# Data: a panel
+
+`ismi()` takes a *panel*: price indices of $N$ categories over $T$ regular periods with their weights
+(`ismi_panel()`). The weights are nominal expenditures (US PCE: the weight of month $t$ is the spending share of
+month $t-1$), fixed basket weights of a consumer price index (`"basket"`), equal, or your own. The package ships the
+US panel of the paper:
+
+```{r}
+ismi_us_pce
+head(ismi_us_pce$items)
+```
+
+Files from a statistics office are read with `ismi_read_panel()` (long or wide layout, CSV or Excel); the PBS reviews
+with `ismi_pk_panel()`. Here a simulated panel is used as well, to show what the index picks up: 60 categories over
+50 years, with a persistent common force that pushes many categories' inflation in the same direction.
+
+```{r}
+sim <-
+  ismi_simulate(
+      n_months     = 600
+    , n_categories = 60
+    , start        = "1959-01-01"
+    , phi          = 0.985
+    , sd_g         = 0.25
+    , basket       = FALSE
+    , base_period  = NULL
+    , seed         = 1
+    )
+pn <-
+  ismi_panel(
+      prices      = sim$prices
+    , dates       = sim$dates
+    , weights     = sim$expenditures
+    , weight_type = c("expenditure", "basket", "equal", "custom")[1]
+    , items       = data.frame(id = colnames(sim$prices), label = colnames(sim$prices), group = sim$groups)
+    , freq        = "month"
+    , hierarchy   = NULL
+    )
+pn
+```
+
+# The index
+
+The defaults are those of the paper: an AR(1) benchmark on a ten-year rolling window, runs of three same-signed
+residuals, weights dated $t-1$.
+
+```{r}
+x <-
+  ismi(
+      prices      = ismi_us_pce
+    , window      = 120
+    , window_type = c("rolling", "expanding")[1]
+    , benchmark   = c("ar", "ar_bic", "mean", "trend", "user")[1]
+    , p           = 1
+    , rule        = c("consecutive", "k_of_m")[1]
+    , k           = 3
+    , min_size    = 0
+    , weight_lag  = 1
+    , start       = "1969-01-01"
+    )
+x
+summary(x)
+ismi_interpret(
+    x = x
+  )
+```
+
+```{r}
+#| label: fig-index
+#| fig-cap: "The index with 12-month PCE inflation, United States."
+ismi_plot(
+    x         = x
+  , inflation = ismi_us_macro[, c("date", "pi12")]
+  , panel     = c("index", "components", "both")[1]
+  )
+```
+
+```{r}
+#| label: fig-components
+#| fig-cap: "Positive and negative momentum shares."
+ismi_plot(
+    x         = x
+  , inflation = NULL
+  , panel     = c("index", "components", "both")[2]
+  )
+```
+
+All graphs share the formal style of `theme_ismi()`: a framed panel, ticks pointing inwards, no grid, and series that
+differ by line type as well as colour (`options(ismi.palette = "grey")` gives a black-and-white version).
+`ismi_save()` writes a graph as PDF, as TikZ code for LaTeX (the labels are then set by LaTeX in the font of your
+document) or as PNG; the file extension chooses the format:
+
+```{r}
+#| eval: false
+p <-
+  ismi_plot(
+      x         = x
+    , inflation = ismi_us_macro[, c("date", "pi12")]
+    , panel     = "both"
+    )
+ismi_save(
+    plot   = p
+  , file   = "ismi.pdf"
+  , width  = 6.5
+  , height = 7
+  )
+ismi_save(
+    plot   = p
+  , file   = "ismi.tex"
+  , width  = 6.5
+  , height = 7
+  , engine = "xetex"
+  )
+```
+
+In a LaTeX document, `\input{ismi.tex}` inside a figure environment places the graph (load `\usepackage{tikz}`).
+
+`ismi_table()` does the same for tables: it writes a result, a regression table or any data frame as a LaTeX
+`tabular` with the rules of the booktabs package (`\toprule`, `\midrule`, `\bottomrule`, no vertical lines), or as an
+HTML or Markdown table. In a document it follows the output format, so the same chunk gives a booktabs table in the
+PDF version of this vignette and an HTML table here. Headings can hold LaTeX maths:
+
+```{r}
+ismi_table(
+    x         = x
+  , component = "summary"
+  , digits    = 3
+  , col_names = c("Statistic", "$S^{+}_{t}$", "$S^{-}_{t}$", "ISMI")
+  )
+```
+
+With `format = "latex"` it returns the LaTeX code to paste into a paper; load `\usepackage{booktabs}` there.
+
+# Other choices without refitting
+
+The fit keeps the last residuals of every window, so other run rules and weightings need no refitting:
+
+```{r}
+v <-
+  ismi_variant(
+      x        = x
+    , k        = 3
+    , scheme   = c("shock_size", "rho", "alpha")[1]
+    , rule     = c("consecutive", "k_of_m")[2]
+    , m        = 4
+    , min_size = 0
+    )
+stats::cor(v$ISMI, x$data$ISMI, use = "complete.obs")
+```
+
+Runs of each length (Figure A2) and the index of goods and of services (Figure A4):
+
+```{r}
+#| label: fig-runs
+#| fig-cap: "Shares of category-months in runs, against independent shocks."
+ismi_plot_runs(
+    x    = x
+  , kmax = 5
+  )
+```
+
+```{r}
+#| label: fig-groups
+#| fig-cap: "The index of goods and of services."
+g <-
+  ismi_by_group(
+      x      = x
+    , groups = ismi_us_pce$items$group
+    , k      = 3
+    )
+ismi_plot_groups(
+    g = g
+  )
+```
+
+Other benchmarks, windows and run rules are arguments of `ismi()`; the vignette *Any country* goes through them.
+
+# Does the index predict inflation?
+
+`ismi_evaluate()` runs the tests of the paper: in-sample regressions of year-over-year inflation one to three years
+ahead (Table 1, Newey-West errors), local projections of the price level (Figure 2), and expanding-window OLS and
+ridge forecasts with Diebold-Mariano tests (Tables 2-3). Ridge is the slowest part; it is left out here.
+
+```{r}
+ctrl <- c("pi3", "infexp", "unrate", "oil", "sp500", "inc_growth", "spread", "tcu", "tcu_growth", "ip_growth", "rec")
+ev <-
+  ismi_evaluate(
+      x            = x
+    , data         = ismi_us_macro
+    , price        = "p_pce"
+    , controls     = ctrl
+    , target       = "pi12"
+    , oos_controls = setdiff(ctrl, "rec")
+    , horizons     = c(12, 24, 36)
+    , lp_horizons  = 0:60
+    , lp_lags      = 12
+    , oos_horizons = c(12, 24, 36)
+    , oos_lags     = c(0, 12)
+    , oos_init     = c(120, 180, 240)
+    , oos_start    = "1970-01-01"
+    , ridge_n_val  = 60
+    , parts        = c("insample", "lp", "ols", "ridge")[1:3]
+    , start        = NULL
+    , end          = NULL
+    )
+ismi_interpret(
+    x = ev
+  )
+ismi_table(
+    x         = ev
+  , component = "insample"
+  , columns   = 1:7
+  )
+ismi_table(
+    x         = ev
+  , component = "ols"
+  )
+```
+
+```{r}
+#| label: fig-lp
+#| fig-cap: "Response of the PCE price level (percent) to a one-standard-deviation surprise, with 68 and 90 percent bands."
+#| fig-width: 9
+#| fig-height: 3.6
+ismi_plot_irf(
+    irf   = ev$lp
+  , ylab  = "Percent"
+  , xlab  = "Months after the surprise"
+  , level = 0.90
+  )
+```
+
+# The steps one by one
+
+`ismi()` chains five steps, each exported:
+
+```{r}
+pi <-
+  ismi_inflation(
+      prices = sim$prices
+    , scale  = 1200
+    , method = c("log", "simple")[1]
+    )
+roll <-
+  ismi_benchmarks(
+      pi          = pi
+    , t_idx       = 121:600
+    , window      = 120
+    , window_type = "rolling"
+    , min_window  = 36
+    , benchmark   = "ar"
+    , p           = 1
+    , p_max       = 4
+    , expected    = NULL
+    , K           = 5
+    , xreg        = NULL
+    , threads     = 1
+    )
+mom <-
+  ismi_momentum(
+      roll     = roll
+    , k        = 3
+    , rule     = "consecutive"
+    , m        = 3
+    , min_size = 0
+    )
+w <-
+  ismi_weights(
+      weights = sim$expenditures
+    , prices  = sim$prices
+    , type    = "expenditure"
+    , base    = 100
+    , lag     = 1
+    )
+s <-
+  ismi_shares(
+      mom   = mom
+    , w_lag = w
+    , phi   = NULL
+    )
+x_sim <- ismi(pn, threads = 1)
+all.equal(s$ISMI[121:600], x_sim$data$ISMI[121:600])
+```
+
+The computation uses `options(ismi.threads = )` threads (default 2) for the benchmark fits.
+
+# The application
+
+```{r}
+#| eval: false
+ismi_app(
+    launch.browser = TRUE
+  )
+```
+
+opens the same workflow in a web browser: choose the data, set the options, read the interpretation, the plots and
+the tables, download the figures (PDF, PNG, TikZ) and the tables (CSV, Excel, booktabs LaTeX), and copy the R code
+that repeats the analysis. Every page starts with a short guide; the vignette "The application" shows each page.
+
+# Reference
+
+Lansing, K. J. and Shapiro, A. H. (2026). Measuring inflation shock momentum. Federal Reserve Bank of San Francisco
+Working Paper 2026-10. <https://doi.org/10.24148/wp2026-10>

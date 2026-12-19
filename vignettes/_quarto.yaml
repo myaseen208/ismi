@@ -1,0 +1,21 @@
+project:
+  render:
+  - '*.qmd'
+# shared settings of every vignette: long code lines wrap; wide display maths scrolls (css); one output width
+format:
+  html:
+    code-overflow: wrap
+    css: ismi.css
+    html-math-method: mathjax
+knitr:
+  opts_chunk:
+    R.options:
+      width: 80
+date: last-modified
+# PDF settings for the *_pdf.qmd vignettes (top-level keys that HTML output ignores)
+papersize: a4
+geometry:
+  - margin=2.3cm
+pdf-engine: xelatex
+toc: true
+number-sections: true

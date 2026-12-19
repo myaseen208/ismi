@@ -1,0 +1,197 @@
+---
+title: "The ismi application"
+author: "Muhammad Yaseen"
+date: last-modified
+format:
+  html:
+    self-contained: true
+    number-sections: true
+    toc: true
+    toc-depth: 3
+    highlight-style: pygments
+    code-tools: true
+    html-math-method: mathjax
+vignette: >
+  %\VignetteIndexEntry{The ismi application}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+{{< include _ismi-macros.md >}}
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse   = TRUE
+  , comment    = " "
+  , fig.width  = 7
+  , fig.height = 4.2
+  , dev        = if (knitr::is_latex_output()) "tikz" else "svg"
+  , sanitize   = knitr::is_latex_output()
+  )
+# PDF version: figures are TikZ pictures typeset by LaTeX in the font of the document (S+ and S- in TeX), and
+# tables made with ismi_table() get booktabs rules
+if (knitr::is_latex_output()) {
+  options(
+      ismi.tex                  = TRUE
+    , tikzDefaultEngine         = "xetex"
+    , tikzSanitizeCharacters    = c("%", "&", "#")
+    , tikzReplacementCharacters = c("\\%", "\\&", "\\#")
+    , tikzMetricsDictionary     = file.path(tempdir(), "ismi-tikz-metrics")
+    )
+}
+if (requireNamespace("ismi", quietly = TRUE)) library(ismi) else
+  pkgload::load_all(export_all = FALSE, helpers = FALSE, quiet = TRUE)
+```
+
+# Starting the application
+
+The application runs the workflow of the package in a web browser, without writing code. It needs the packages
+shiny, bslib (0.6.0 or later), DT and ggplot2 (and readxl for Excel files, patchwork for the stacked plot, tikzDevice
+for TikZ figures):
+
+```{r}
+#| eval: false
+install.packages(c("shiny", "bslib", "DT", "readxl", "patchwork", "tikzDevice"))
+ismi_app(
+    launch.browser = TRUE
+  )
+```
+
+`ismi_app_object()` returns the application object, for `shiny::runApp()`, for testing with `shiny::testServer()`, or
+for a Shiny server.
+
+The application has six pages: Home, Data, Index, Evaluate, Guide and References. Every page works the same way:
+
+1. **Read the guide.** A collapsed panel at the top, "How to use this page", says what the page does, lists the
+   steps, explains how to read the result and gives a tip. The Guide page collects all of them, with the terms of
+   the method.
+2. **Set the inputs** in the sidebar. The information icon next to an input explains it; inputs that do not apply
+   to the current choice are hidden.
+3. **Press the blue button.** Nothing is computed until you do; errors appear as a message in the corner.
+4. **Read the result card**:
+
+| Tab | Content |
+|---|---|
+| Interpretation | the result in sentences (`ismi_interpret()`): headline, findings, cautions, how to read it |
+| Plot | the figures, saved as a vector PDF (cairo), a PNG, or TikZ code for LaTeX (`ismi_save()`) |
+| Table | the numbers, to copy or save as CSV or Excel; below, the same table as LaTeX code with booktabs rules (`ismi_table()`) |
+| Output | the printed result |
+| R code | the code that repeats the analysis, one argument per line, ending with the lines that export the figure and the table |
+
+![The Home page](figures/app_home.png){width=100%}
+
+# Data
+
+Four sources:
+
+* **US PCE categories, 1959-2026**: the 120 BEA categories of `ismi_us_pce`, with the controls of the paper
+  (`ismi_us_macro`).
+* **Pakistan-shaped CPI (simulated)**: `ismi_pk_simulate()`, 94 commodities with basket weights and Pakistan-style
+  predictors. It has the shape of the PBS urban CPI, but its numbers say nothing about Pakistan.
+* **Simulated panel**: `ismi_simulate()` with a common force of chosen persistence.
+* **Your file**: a CSV or Excel file of category indices and weights, in long form (one row per item and period) or
+  wide form (items in rows, periods in columns), monthly or quarterly. Choose the columns, the kind of weights and the
+  frequency; the page shows the panel it read.
+
+The Plot tab shows the spread of year-over-year inflation across categories (median, interquartile range, 10th to
+90th percentiles) and the number of categories with a price in each period.
+
+![The Data page: inflation across the US categories](figures/app_data.png){width=100%}
+
+# Index
+
+The sidebar holds every design choice of `ismi()`: rolling or expanding window (in years, converted to periods),
+benchmark (AR($p$), AR with order by BIC, window mean, linear trend), run rule (consecutive, or $k$ of the last $m$),
+size threshold and the delay of the weights. The defaults are those of the paper.
+
+![The Index page: interpretation](figures/app_index.png){width=100%}
+
+The Plot tab draws the index with inflation, the two momentum shares, the shares of category-periods in runs of each
+length against independent shocks, and the index of each group of categories (goods and services for the US data;
+groups in your file come from a `group` column kept with `ismi_read_panel(keep = "group")`).
+
+![The Index page: momentum shares](figures/app_index_plot.png){width=100%}
+
+The R code tab gives the code for the current settings:
+
+![The Index page: R code](figures/app_code.png){width=100%}
+
+# Evaluate
+
+The predictors are those of the data (the US controls of the paper, or the simulated ones), or a file with a date
+column. For a file of raw Pakistan series (`cpi`, `policy_rate`, `pkr_usd`, ...), tick the box to build the controls
+with `ismi_control_recipe("pk")`. Choose the price level, the controls of the in-sample regressions and projections,
+and those of the out-of-sample tests (the paper leaves out the recession indicator there), and the tests to run.
+Horizons and initial windows default to one, two and three years and to 10, 15 and 20 years; for a short history,
+give smaller values (for example `6, 12` and `36`). The out-of-sample ridge comparisons are the slowest part; leave
+them out for a quick look.
+
+![The Evaluate page: in-sample regressions, with the booktabs code below](figures/app_eval_table.png){width=100%}
+
+![The Evaluate page: local projections of the price level](figures/app_eval_plot.png){width=100%}
+
+# Guide
+
+The Guide page brings the help of every page together, explains the export formats and lists the terms of the
+method with the argument of `ismi()` that sets each one.
+
+![The Guide page](figures/app_guide.png){width=100%}
+
+# The same in code
+
+The application calls the functions of the package; this is the code it shows for the US data with the default
+settings:
+
+```{r}
+#| eval: false
+library(ismi)
+panel <- ismi_us_pce
+macro <- ismi_us_macro
+x <-
+  ismi(
+      prices      = panel
+    , window      = 120
+    , window_type = "rolling"
+    , min_window  = 36
+    , benchmark   = "ar"
+    , p           = 1
+    , p_max       = 4
+    , rule        = "consecutive"
+    , k           = 3
+    , m           = 3
+    , min_size    = 0
+    , weight_lag  = 1
+    )
+ev <-
+  ismi_evaluate(
+      x            = x
+    , data         = macro
+    , price        = "p_pce"
+    , controls     = c("pi3", "infexp", "unrate", "oil", "sp500", "inc_growth", "spread", "tcu", "tcu_growth",
+                       "ip_growth", "rec")
+    , target       = "pi12"
+    , oos_controls = c("pi3", "infexp", "unrate", "oil", "sp500", "inc_growth", "spread", "tcu", "tcu_growth",
+                       "ip_growth")
+    , parts        = c("insample", "lp", "ols")
+    )
+ismi_interpret(
+    x = ev
+  )
+```
+
+A quick check that the application starts and builds the index:
+
+```{r}
+if (all(vapply(c("shiny", "bslib", "DT"), requireNamespace, NA, quietly = TRUE))) {
+  shiny::testServer(ismi_app_object(), {
+    session$setInputs(d_src = "us", d_run = 1)
+    session$setInputs(i_wtype = "rolling", i_window = 10, i_minwin = 3, i_bench = "ar", i_p = 1, i_pmax = 4,
+                      i_rule = "consecutive", i_k = 3, i_m = 4, i_size = 0, i_lag = 1, i_run = 1)
+    print(fit())
+  })
+}
+```

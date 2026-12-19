@@ -1,0 +1,852 @@
+% Options for packages loaded elsewhere
+\PassOptionsToPackage{unicode}{hyperref}
+\PassOptionsToPackage{hyphens}{url}
+\PassOptionsToPackage{dvipsnames,svgnames,x11names}{xcolor}
+%
+\documentclass[
+  a4paper,
+  DIV=11,
+  numbers=noendperiod]{scrartcl}
+
+\usepackage{amsmath,amssymb}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{textcomp} % provide euro and other symbols
+\else % if luatex or xetex
+  \usepackage{unicode-math}
+  \defaultfontfeatures{Scale=MatchLowercase}
+  \defaultfontfeatures[\rmfamily]{Ligatures=TeX,Scale=1}
+\fi
+\usepackage{lmodern}
+\ifPDFTeX\else  
+    % xetex/luatex font selection
+\fi
+% Use upquote if available, for straight quotes in verbatim environments
+\IfFileExists{upquote.sty}{\usepackage{upquote}}{}
+\IfFileExists{microtype.sty}{% use microtype if available
+  \usepackage[]{microtype}
+  \UseMicrotypeSet[protrusion]{basicmath} % disable protrusion for tt fonts
+}{}
+\makeatletter
+\@ifundefined{KOMAClassName}{% if non-KOMA class
+  \IfFileExists{parskip.sty}{%
+    \usepackage{parskip}
+  }{% else
+    \setlength{\parindent}{0pt}
+    \setlength{\parskip}{6pt plus 2pt minus 1pt}}
+}{% if KOMA class
+  \KOMAoptions{parskip=half}}
+\makeatother
+\usepackage{xcolor}
+\usepackage[margin=2.3cm]{geometry}
+\setlength{\emergencystretch}{3em} % prevent overfull lines
+\setcounter{secnumdepth}{5}
+% Make \paragraph and \subparagraph free-standing
+\makeatletter
+\ifx\paragraph\undefined\else
+  \let\oldparagraph\paragraph
+  \renewcommand{\paragraph}{
+    \@ifstar
+      \xxxParagraphStar
+      \xxxParagraphNoStar
+  }
+  \newcommand{\xxxParagraphStar}[1]{\oldparagraph*{#1}\mbox{}}
+  \newcommand{\xxxParagraphNoStar}[1]{\oldparagraph{#1}\mbox{}}
+\fi
+\ifx\subparagraph\undefined\else
+  \let\oldsubparagraph\subparagraph
+  \renewcommand{\subparagraph}{
+    \@ifstar
+      \xxxSubParagraphStar
+      \xxxSubParagraphNoStar
+  }
+  \newcommand{\xxxSubParagraphStar}[1]{\oldsubparagraph*{#1}\mbox{}}
+  \newcommand{\xxxSubParagraphNoStar}[1]{\oldsubparagraph{#1}\mbox{}}
+\fi
+\makeatother
+
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\usepackage{framed}
+\definecolor{shadecolor}{RGB}{241,243,245}
+\newenvironment{Shaded}{\begin{snugshade}}{\end{snugshade}}
+\newcommand{\AlertTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\AnnotationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\AttributeTok}[1]{\textcolor[rgb]{0.40,0.45,0.13}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\CharTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\CommentVarTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ConstantTok}[1]{\textcolor[rgb]{0.56,0.35,0.01}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\ExtensionTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\FloatTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor[rgb]{0.28,0.35,0.67}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor[rgb]{0.00,0.46,0.62}{#1}}
+\newcommand{\InformationTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\KeywordTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\OperatorTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor[rgb]{0.68,0.00,0.00}{#1}}
+\newcommand{\RegionMarkerTok}[1]{\textcolor[rgb]{0.00,0.23,0.31}{#1}}
+\newcommand{\SpecialCharTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\StringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor[rgb]{0.07,0.07,0.07}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor[rgb]{0.13,0.47,0.30}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor[rgb]{0.37,0.37,0.37}{\textit{#1}}}
+
+\providecommand{\tightlist}{%
+  \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}\usepackage{longtable,booktabs,array}
+\usepackage{calc} % for calculating minipage widths
+% Correct order of tables after \paragraph or \subparagraph
+\usepackage{etoolbox}
+\makeatletter
+\patchcmd\longtable{\par}{\if@noskipsec\mbox{}\fi\par}{}{}
+\makeatother
+% Allow footnotes in longtable head/foot
+\IfFileExists{footnotehyper.sty}{\usepackage{footnotehyper}}{\usepackage{footnote}}
+\makesavenoteenv{longtable}
+\usepackage{graphicx}
+\makeatletter
+\def\maxwidth{\ifdim\Gin@nat@width>\linewidth\linewidth\else\Gin@nat@width\fi}
+\def\maxheight{\ifdim\Gin@nat@height>\textheight\textheight\else\Gin@nat@height\fi}
+\makeatother
+% Scale images if necessary, so that they will not overflow the page
+% margins by default, and it is still possible to overwrite the defaults
+% using explicit options in \includegraphics[width, height, ...]{}
+\setkeys{Gin}{width=\maxwidth,height=\maxheight,keepaspectratio}
+% Set default figure placement to htbp
+\makeatletter
+\def\fps@figure{htbp}
+\makeatother
+
+\KOMAoption{captions}{tableheading}
+\makeatletter
+\@ifpackageloaded{tcolorbox}{}{\usepackage[skins,breakable]{tcolorbox}}
+\@ifpackageloaded{fontawesome5}{}{\usepackage{fontawesome5}}
+\definecolor{quarto-callout-color}{HTML}{909090}
+\definecolor{quarto-callout-note-color}{HTML}{0758E5}
+\definecolor{quarto-callout-important-color}{HTML}{CC1914}
+\definecolor{quarto-callout-warning-color}{HTML}{EB9113}
+\definecolor{quarto-callout-tip-color}{HTML}{00A047}
+\definecolor{quarto-callout-caution-color}{HTML}{FC5300}
+\definecolor{quarto-callout-color-frame}{HTML}{acacac}
+\definecolor{quarto-callout-note-color-frame}{HTML}{4582ec}
+\definecolor{quarto-callout-important-color-frame}{HTML}{d9534f}
+\definecolor{quarto-callout-warning-color-frame}{HTML}{f0ad4e}
+\definecolor{quarto-callout-tip-color-frame}{HTML}{02b875}
+\definecolor{quarto-callout-caution-color-frame}{HTML}{fd7e14}
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\AtBeginDocument{%
+\ifdefined\contentsname
+  \renewcommand*\contentsname{Table of contents}
+\else
+  \newcommand\contentsname{Table of contents}
+\fi
+\ifdefined\listfigurename
+  \renewcommand*\listfigurename{List of Figures}
+\else
+  \newcommand\listfigurename{List of Figures}
+\fi
+\ifdefined\listtablename
+  \renewcommand*\listtablename{List of Tables}
+\else
+  \newcommand\listtablename{List of Tables}
+\fi
+\ifdefined\figurename
+  \renewcommand*\figurename{Figure}
+\else
+  \newcommand\figurename{Figure}
+\fi
+\ifdefined\tablename
+  \renewcommand*\tablename{Table}
+\else
+  \newcommand\tablename{Table}
+\fi
+}
+\@ifpackageloaded{float}{}{\usepackage{float}}
+\floatstyle{ruled}
+\@ifundefined{c@chapter}{\newfloat{codelisting}{h}{lop}}{\newfloat{codelisting}{h}{lop}[chapter]}
+\floatname{codelisting}{Listing}
+\newcommand*\listoflistings{\listof{codelisting}{List of Listings}}
+\makeatother
+\makeatletter
+\makeatother
+\makeatletter
+\@ifpackageloaded{caption}{}{\usepackage{caption}}
+\@ifpackageloaded{subcaption}{}{\usepackage{subcaption}}
+\makeatother
+
+\ifLuaTeX
+  \usepackage{selnolig}  % disable illegal ligatures
+\fi
+\usepackage{bookmark}
+
+\IfFileExists{xurl.sty}{\usepackage{xurl}}{} % add URL line breaks if available
+\urlstyle{same} % disable monospaced font for URLs
+\hypersetup{
+  pdftitle={The index for Pakistan},
+  pdfauthor={Muhammad Yaseen},
+  colorlinks=true,
+  linkcolor={blue},
+  filecolor={Maroon},
+  citecolor={Blue},
+  urlcolor={Blue},
+  pdfcreator={LaTeX via pandoc}}
+
+
+\title{The index for Pakistan}
+\author{Muhammad Yaseen}
+\date{2026-12-19}
+
+\begin{document}
+\maketitle
+
+\renewcommand*\contentsname{Table of contents}
+{
+\hypersetup{linkcolor=}
+\setcounter{tocdepth}{3}
+\tableofcontents
+}
+
+\providecommand{\E}{}\renewcommand{\E}{\operatorname{E}}
+\providecommand{\Var}{}\renewcommand{\Var}{\operatorname{Var}}
+\providecommand{\Cov}{}\renewcommand{\Cov}{\operatorname{Cov}}
+\providecommand{\Corr}{}\renewcommand{\Corr}{\operatorname{Corr}}
+\providecommand{\ISMI}{}\renewcommand{\ISMI}{\operatorname{ISMI}}
+\providecommand{\one}{}\renewcommand{\one}{\mathbf 1}
+\providecommand{\RMSFE}{}\renewcommand{\RMSFE}{\operatorname{RMSFE}}
+\providecommand{\diag}{}\renewcommand{\diag}{\operatorname{diag}}
+\providecommand{\epsh}{}\renewcommand{\epsh}{\hat\varepsilon}
+\providecommand{\R}{}\renewcommand{\R}{\mathbb R}
+
+\section{What changes for Pakistan}\label{what-changes-for-pakistan}
+
+The index needs prices of many categories and their weights. For
+Pakistan the source is the Pakistan Bureau of Statistics (PBS). Every
+month the PBS publishes a \emph{Monthly Review on Price Indices}, whose
+annexes give the consumer price index of each commodity with its basket
+weight: Annexure A for the urban CPI (94 commodities) and Annexure B for
+the rural CPI (89), base 2015-16 = 100. Four things differ from the US
+data.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+\tightlist
+\item
+  \textbf{Fixed basket weights.} The CPI is a Laspeyres index with
+  weights from the 2015-16 Household Integrated Economic Survey. By
+  Proposition 7 of the theory vignette, the weight of commodity \(i\) in
+  month \(t\) is its basket weight times its price relative to the base,
+  \(s_{i,t-1} \propto w_i P_{i,t-1}/P_{i,b}\), which is what
+  \texttt{ismi(weight\_type\ =\ "basket")} uses.
+\item
+  \textbf{A short history on one base.} The 2015-16 base starts in July
+  2016. A 10-year window then gives the first index in 2026. Two
+  remedies: link the commodities of the 2007-08 base
+  (\texttt{ismi\_pk\_match\_items()}, \texttt{ismi\_splice()}), which
+  takes the panel back to July 2008, or use a shorter rolling window
+  (five years) or an expanding window.
+\item
+  \textbf{Monthly reviews instead of an API.} The PBS publishes PDF or
+  Word files whose addresses have changed over the years.
+  \texttt{ismi\_pk\_download()} tries the known patterns,
+  \texttt{ismi\_pk\_parse\_review()} extracts the commodity rows, and
+  \texttt{ismi\_pk\_panel()} assembles the months. Each review prints
+  the current month, the previous month and the month a year earlier, so
+  every month is read up to three times; the panel reports any
+  disagreement as a check.
+\item
+  \textbf{Different predictors.} The controls are the analogues of the
+  paper's: the State Bank of Pakistan (SBP) policy rate minus inflation,
+  the term spread, the rupee depreciation, the KSE-100 return,
+  large-scale manufacturing growth, oil prices, money and remittances
+  (\texttt{ismi\_pk\_controls()}, which applies
+  \texttt{ismi\_control\_recipe("pk")}).
+\end{enumerate}
+
+\section{Getting the data}\label{getting-the-data}
+
+The code below downloads and reads the reviews. It runs on any computer
+that can reach the PBS site.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{months }\OtherTok{\textless{}{-}} \FunctionTok{ismi\_months}\NormalTok{(}\StringTok{"2016{-}07{-}01"}\NormalTok{, }\StringTok{"2026{-}11{-}01"}\NormalTok{)}
+\NormalTok{got }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi\_pk\_download}\NormalTok{(}
+      \AttributeTok{months   =}\NormalTok{ months}
+\NormalTok{    , }\AttributeTok{dest\_dir =} \StringTok{"pbs\_reviews"}
+\NormalTok{    , }\AttributeTok{urls     =} \ConstantTok{NULL}
+\NormalTok{    , }\AttributeTok{quiet    =} \ConstantTok{FALSE}
+\NormalTok{    )}
+\NormalTok{got[}\FunctionTok{is.na}\NormalTok{(file)]}
+\NormalTok{parsed }\OtherTok{\textless{}{-}} \FunctionTok{rbindlist}\NormalTok{(}\FunctionTok{lapply}\NormalTok{(}\FunctionTok{which}\NormalTok{(}\SpecialCharTok{!}\FunctionTok{is.na}\NormalTok{(got}\SpecialCharTok{$}\NormalTok{file)), }\ControlFlowTok{function}\NormalTok{(i)}
+  \FunctionTok{ismi\_pk\_parse\_review}\NormalTok{(}
+      \AttributeTok{file  =}\NormalTok{ got}\SpecialCharTok{$}\NormalTok{file[i]}
+\NormalTok{    , }\AttributeTok{month =}\NormalTok{ got}\SpecialCharTok{$}\NormalTok{month[i]}
+\NormalTok{    , }\AttributeTok{areas =} \FunctionTok{c}\NormalTok{(}\StringTok{"urban"}\NormalTok{, }\StringTok{"rural"}\NormalTok{)}
+\NormalTok{    )))}
+\NormalTok{pk }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi\_pk\_panel}\NormalTok{(}
+      \AttributeTok{parsed =}\NormalTok{ parsed}
+\NormalTok{    , }\AttributeTok{area   =} \FunctionTok{c}\NormalTok{(}\StringTok{"urban"}\NormalTok{, }\StringTok{"rural"}\NormalTok{)[}\DecValTok{1}\NormalTok{]}
+\NormalTok{    , }\AttributeTok{prefer =} \FunctionTok{c}\NormalTok{(}\StringTok{"current"}\NormalTok{, }\StringTok{"latest"}\NormalTok{)[}\DecValTok{1}\NormalTok{]}
+\NormalTok{    )}
+\NormalTok{pk}
+\NormalTok{pk}\SpecialCharTok{$}\NormalTok{check[max\_rel\_diff }\SpecialCharTok{\textgreater{}} \FloatTok{0.001}\NormalTok{]}
+\NormalTok{data.table}\SpecialCharTok{::}\FunctionTok{fwrite}\NormalTok{(}\FunctionTok{as.data.frame}\NormalTok{(pk), }\StringTok{"pk\_cpi.csv"}\NormalTok{)}
+\end{Highlighting}
+\end{Shaded}
+
+Months that no address finds (\texttt{got{[}is.na(file){]}}) can be
+downloaded by hand into the same folder, with the name
+\texttt{pbs\_review\_YYYY\_MM.pdf} (or \texttt{.docx}). A file of
+commodity indices in long form (\texttt{date}, \texttt{code},
+\texttt{item}, \texttt{weight}, \texttt{index}) is read with
+\texttt{ismi\_pk\_read()}, and files in other layouts (items in rows and
+months in columns, as the PBS often sends them) with
+\texttt{ismi\_read\_panel(format\ =\ "wide")}; a template is in
+\texttt{system.file("templates",\ "pk\_cpi\_template.csv",\ package\ =\ "ismi")}.
+
+For the 2007-08 base, match the commodities by name, check the proposal
+by hand, and link each old series to the new one over the months both
+cover:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{map }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi\_pk\_match\_items}\NormalTok{(}
+      \AttributeTok{old      =}\NormalTok{ pk\_old}
+\NormalTok{    , }\AttributeTok{new      =}\NormalTok{ pk}
+\NormalTok{    , }\AttributeTok{max\_dist =} \FloatTok{0.25}
+\NormalTok{    )}
+\end{Highlighting}
+\end{Shaded}
+
+The predictors go in one monthly file with the columns of
+\texttt{system.file("templates",\ "pk\_controls\_template.csv",\ package\ =\ "ismi")}:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ismi\_pk\_controls}\NormalTok{(}
+    \AttributeTok{file =} \FunctionTok{system.file}\NormalTok{(}\StringTok{"templates"}\NormalTok{, }\StringTok{"pk\_controls\_template.csv"}\NormalTok{, }\AttributeTok{package =} \StringTok{"ismi"}\NormalTok{)}
+\NormalTok{  )[, .(date, cpi, policy\_rate, pkr\_usd, kse100)]}
+\NormalTok{           date   cpi policy\_rate pkr\_usd kse100}
+  \DecValTok{1}\SpecialCharTok{:} \DecValTok{2016{-}07{-}01} \FloatTok{100.0}        \FloatTok{5.75}   \FloatTok{104.7}  \DecValTok{38000}
+  \DecValTok{2}\SpecialCharTok{:} \DecValTok{2016{-}08{-}01} \FloatTok{100.3}        \FloatTok{5.75}   \FloatTok{104.8}  \DecValTok{39800}
+\end{Highlighting}
+\end{Shaded}
+
+The template holds a few illustrative rows only; fill it from the SBP
+and PBS releases.
+
+\section{The data used here}\label{the-data-used-here}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pk\_dir }\OtherTok{\textless{}{-}} \FunctionTok{Sys.getenv}\NormalTok{(}\StringTok{"ISMI\_PK\_DIR"}\NormalTok{)}
+\NormalTok{real }\OtherTok{\textless{}{-}} \FunctionTok{nzchar}\NormalTok{(pk\_dir) }\SpecialCharTok{\&\&} \FunctionTok{file.exists}\NormalTok{(}\FunctionTok{file.path}\NormalTok{(pk\_dir, }\StringTok{"pk\_cpi.csv"}\NormalTok{)) }\SpecialCharTok{\&\&}
+  \FunctionTok{file.exists}\NormalTok{(}\FunctionTok{file.path}\NormalTok{(pk\_dir, }\StringTok{"pk\_controls.csv"}\NormalTok{))}
+\ControlFlowTok{if}\NormalTok{ (real) \{}
+\NormalTok{  pk }\OtherTok{\textless{}{-}}
+    \FunctionTok{ismi\_pk\_read}\NormalTok{(}
+        \AttributeTok{file  =} \FunctionTok{file.path}\NormalTok{(pk\_dir, }\StringTok{"pk\_cpi.csv"}\NormalTok{)}
+\NormalTok{      , }\AttributeTok{sheet =} \DecValTok{1}
+\NormalTok{      , }\AttributeTok{area  =} \StringTok{"urban"}
+\NormalTok{      )}
+\NormalTok{  ctrl }\OtherTok{\textless{}{-}}
+    \FunctionTok{ismi\_pk\_controls}\NormalTok{(}
+        \AttributeTok{file =} \FunctionTok{file.path}\NormalTok{(pk\_dir, }\StringTok{"pk\_controls.csv"}\NormalTok{)}
+\NormalTok{      )}
+\NormalTok{\} }\ControlFlowTok{else}\NormalTok{ \{}
+\NormalTok{  s }\OtherTok{\textless{}{-}}
+    \FunctionTok{ismi\_pk\_simulate}\NormalTok{(}
+        \AttributeTok{start   =} \StringTok{"2008{-}07{-}01"}
+\NormalTok{      , }\AttributeTok{end     =} \StringTok{"2026{-}11{-}01"}
+\NormalTok{      , }\AttributeTok{n\_items =} \DecValTok{94}
+\NormalTok{      , }\AttributeTok{seed    =} \DecValTok{42}
+\NormalTok{      )}
+\NormalTok{  pk }\OtherTok{\textless{}{-}}\NormalTok{ s}\SpecialCharTok{$}\NormalTok{cpi}
+\NormalTok{  ctrl }\OtherTok{\textless{}{-}}\NormalTok{ s}\SpecialCharTok{$}\NormalTok{controls}
+\NormalTok{\}}
+\NormalTok{pk}
+\NormalTok{  ismi\_panel}\SpecialCharTok{:} \DecValTok{94}\NormalTok{ categories, }\DecValTok{221} \FunctionTok{months}\NormalTok{ (Jul }\DecValTok{2008}\NormalTok{ to Nov }\DecValTok{2026}\NormalTok{), basket weights}
+\NormalTok{    basket weights add up to }\DecValTok{100}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{tcolorbox}[enhanced jigsaw, leftrule=.75mm, opacityback=0, colframe=quarto-callout-important-color-frame, coltitle=black, colbacktitle=quarto-callout-important-color!10!white, rightrule=.15mm, title=\textcolor{quarto-callout-important-color}{\faExclamation}\hspace{0.5em}{Important}, opacitybacktitle=0.6, toptitle=1mm, bottomtitle=1mm, titlerule=0mm, left=2mm, breakable, arc=.35mm, bottomrule=.15mm, toprule=.15mm, colback=white]
+
+Unless the environment variable \texttt{ISMI\_PK\_DIR} points to a
+folder with \texttt{pk\_cpi.csv} (commodity indices in long form, as
+written by \texttt{ismi\_pk\_panel()} and \texttt{fwrite()}) and
+\texttt{pk\_controls.csv}, this vignette uses
+\texttt{ismi\_pk\_simulate()}, a stand-in with the shape of the PBS
+urban CPI linked back to July 2008: 94 commodities with basket weights
+and the same predictors. Its numbers say nothing about Pakistan; they
+show what the analysis produces. To run it on the real data, set
+\texttt{Sys.setenv(ISMI\_PK\_DIR\ =\ "folder")} and render again.
+
+\end{tcolorbox}
+
+\section{The index}\label{the-index}
+
+With fixed basket weights (taken from the panel) and a 10-year window on
+the linked panel:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{x }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi}\NormalTok{(}
+      \AttributeTok{prices      =}\NormalTok{ pk}
+\NormalTok{    , }\AttributeTok{window      =} \DecValTok{120}
+\NormalTok{    , }\AttributeTok{window\_type =} \StringTok{"rolling"}
+\NormalTok{    , }\AttributeTok{benchmark   =} \StringTok{"ar"}
+\NormalTok{    , }\AttributeTok{p           =} \DecValTok{1}
+\NormalTok{    , }\AttributeTok{rule        =} \StringTok{"consecutive"}
+\NormalTok{    , }\AttributeTok{k           =} \DecValTok{3}
+\NormalTok{    , }\AttributeTok{min\_size    =} \DecValTok{0}
+\NormalTok{    , }\AttributeTok{weight\_lag  =} \DecValTok{1}
+\NormalTok{    , }\AttributeTok{start       =} \ConstantTok{NULL}
+\NormalTok{    , }\AttributeTok{threads     =} \DecValTok{2}
+\NormalTok{    )}
+\NormalTok{x}
+\NormalTok{  Inflation Shock Momentum Index}
+    \DecValTok{94}\NormalTok{ categories, }\FunctionTok{AR}\NormalTok{(}\DecValTok{1}\NormalTok{) benchmark, }\DecValTok{120}\SpecialCharTok{{-}}\NormalTok{month rolling window, runs of k }\OtherTok{=} \DecValTok{3}\NormalTok{, basket weights}
+\NormalTok{    Jul }\DecValTok{2018}\NormalTok{ to Nov }\DecValTok{2026}\NormalTok{ (}\DecValTok{101}\NormalTok{ months)}
+\NormalTok{    Share of category}\SpecialCharTok{{-}}\NormalTok{months }\ControlFlowTok{in}\NormalTok{ positive }\SpecialCharTok{/}\NormalTok{ negative runs}\SpecialCharTok{:} \FloatTok{0.061} \SpecialCharTok{/} \FloatTok{0.190}
+    \FunctionTok{Latest}\NormalTok{ (Nov }\DecValTok{2026}\NormalTok{)}\SpecialCharTok{:}\NormalTok{ S}\SpecialCharTok{+} \ErrorTok{=} \FloatTok{0.081}\NormalTok{, S}\SpecialCharTok{{-}} \ErrorTok{=} \FloatTok{0.138}\NormalTok{, ISMI }\OtherTok{=} \SpecialCharTok{{-}}\FloatTok{0.058}
+\FunctionTok{ismi\_interpret}\NormalTok{(}
+    \AttributeTok{x =}\NormalTok{ x}
+\NormalTok{  )}
+\NormalTok{  In Nov }\DecValTok{2026}\NormalTok{ the index is }\SpecialCharTok{{-}}\FloatTok{0.06}\SpecialCharTok{:}\NormalTok{ downward momentum }\ControlFlowTok{in}\NormalTok{ category }\FunctionTok{inflation}\NormalTok{ (percentile }\DecValTok{70}\NormalTok{ of its}
+\NormalTok{  history).}
+  
+\NormalTok{  Findings}\SpecialCharTok{:}
+    \DecValTok{8}\SpecialCharTok{\% of the basket is in a run of positive shocks and 14\%} \ControlFlowTok{in}\NormalTok{ a run of negative shocks.}
+\NormalTok{    A year earlier the index was }\SpecialCharTok{{-}}\FloatTok{0.04}\NormalTok{, so it has fallen by }\DecValTok{0}\NormalTok{.}\FloatTok{02.}
+\NormalTok{    Over Jul }\DecValTok{2018}\NormalTok{ to Nov }\DecValTok{2026}\NormalTok{ it averaged }\SpecialCharTok{{-}}\FloatTok{0.14}\NormalTok{ and ranged from }\SpecialCharTok{{-}}\FloatTok{0.51}\NormalTok{ to }\DecValTok{0}\NormalTok{.}\FloatTok{14.}
+\NormalTok{    Category}\SpecialCharTok{{-}}\NormalTok{months }\ControlFlowTok{in}\NormalTok{ runs}\SpecialCharTok{:} \FloatTok{0.061}\NormalTok{ positive and }\FloatTok{0.190}\NormalTok{ negative, against }\FloatTok{0.125}\NormalTok{ each with independent}
+\NormalTok{    shocks.}
+  
+\NormalTok{  Cautions}\SpecialCharTok{:}
+\NormalTok{    The index covers only }\FloatTok{8.4}\NormalTok{ years; tests of its forecasting value will be imprecise.}
+  
+\NormalTok{  The index is the share of the basket whose inflation has come }\ControlFlowTok{in}\NormalTok{ above its own benchmark }\ControlFlowTok{in}\NormalTok{ each of}
+\NormalTok{  the last k periods, minus the share that has come }\ControlFlowTok{in}\NormalTok{ below. It runs from }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{ to }\DecValTok{1}\NormalTok{; values near zero}
+\NormalTok{  mean no common direction. It measures how widespread persistent surprises are, not how large they}
+\NormalTok{  are.}
+\end{Highlighting}
+\end{Shaded}
+
+On the 2015-16 base alone there are two choices. A five-year rolling
+window gives an index from mid-2021, noisier because each benchmark
+rests on 59 months; an expanding window starting from three years of
+data gives one from mid-2019, with a benchmark that adapts slowly to
+changes in trend inflation (see the theory vignette).
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{base16 }\OtherTok{\textless{}{-}}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{dates }\SpecialCharTok{\textgreater{}=} \FunctionTok{as.Date}\NormalTok{(}\StringTok{"2016{-}07{-}01"}\NormalTok{)}
+\NormalTok{pk16 }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi\_panel}\NormalTok{(}
+      \AttributeTok{prices      =}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{prices[base16, ]}
+\NormalTok{    , }\AttributeTok{dates       =}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{dates[base16]}
+\NormalTok{    , }\AttributeTok{weights     =}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{weights}
+\NormalTok{    , }\AttributeTok{weight\_type =} \StringTok{"basket"}
+\NormalTok{    , }\AttributeTok{items       =}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{items}
+\NormalTok{    , }\AttributeTok{freq        =} \StringTok{"month"}
+\NormalTok{    )}
+\NormalTok{x60 }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi}\NormalTok{(}
+      \AttributeTok{prices =}\NormalTok{ pk16}
+\NormalTok{    , }\AttributeTok{window =} \DecValTok{60}
+\NormalTok{    )}
+\NormalTok{xexp }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi}\NormalTok{(}
+      \AttributeTok{prices      =}\NormalTok{ pk16}
+\NormalTok{    , }\AttributeTok{window\_type =} \StringTok{"expanding"}
+\NormalTok{    , }\AttributeTok{min\_window  =} \DecValTok{36}
+\NormalTok{    )}
+\NormalTok{cmp }\OtherTok{\textless{}{-}} \FunctionTok{merge}\NormalTok{(}\FunctionTok{merge}\NormalTok{(x}\SpecialCharTok{$}\NormalTok{data[, .(date, }\AttributeTok{linked\_10y =}\NormalTok{ ISMI)], x60}\SpecialCharTok{$}\NormalTok{data[, .(date, }\AttributeTok{base16\_5y =}\NormalTok{ ISMI)], }\AttributeTok{by =} \StringTok{"date"}\NormalTok{),}
+\NormalTok{             xexp}\SpecialCharTok{$}\NormalTok{data[, .(date, }\AttributeTok{base16\_expanding =}\NormalTok{ ISMI)], }\AttributeTok{by =} \StringTok{"date"}\NormalTok{)}
+\FunctionTok{round}\NormalTok{(stats}\SpecialCharTok{::}\FunctionTok{cor}\NormalTok{(cmp[, }\SpecialCharTok{{-}}\DecValTok{1}\NormalTok{], }\AttributeTok{use =} \StringTok{"complete.obs"}\NormalTok{), }\DecValTok{2}\NormalTok{)}
+\NormalTok{                   linked\_10y base16\_5y base16\_expanding}
+\NormalTok{  linked\_10y             }\FloatTok{1.00}      \FloatTok{0.92}             \FloatTok{0.94}
+\NormalTok{  base16\_5y              }\FloatTok{0.92}      \FloatTok{1.00}             \FloatTok{0.95}
+\NormalTok{  base16\_expanding       }\FloatTok{0.94}      \FloatTok{0.95}             \FloatTok{1.00}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ismi\_plot}\NormalTok{(}
+    \AttributeTok{x         =}\NormalTok{ x}
+\NormalTok{  , }\AttributeTok{inflation =}\NormalTok{ ctrl[, .(date, pi12)]}
+\NormalTok{  , }\AttributeTok{panel     =} \FunctionTok{c}\NormalTok{(}\StringTok{"index"}\NormalTok{, }\StringTok{"components"}\NormalTok{, }\StringTok{"both"}\NormalTok{)[}\DecValTok{3}\NormalTok{]}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics{ismi_04_pakistan_files/figure-pdf/fig-pk-index-1.pdf}
+
+}
+
+\caption{\label{fig-pk-index}ISMI (10-year window) and 12-month CPI
+inflation (top); momentum shares (bottom).}
+
+\end{figure}%
+
+The effective weights drift with relative prices; the largest drifts
+over the sample:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{w }\OtherTok{\textless{}{-}}\NormalTok{ x}\SpecialCharTok{$}\NormalTok{w\_lag}
+\NormalTok{last }\OtherTok{\textless{}{-}} \FunctionTok{nrow}\NormalTok{(w)}
+\NormalTok{drift }\OtherTok{\textless{}{-}} \FunctionTok{data.table}\NormalTok{(}\AttributeTok{code =}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{items}\SpecialCharTok{$}\NormalTok{code, }\AttributeTok{item =}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{items}\SpecialCharTok{$}\NormalTok{label, }\AttributeTok{basket =}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{weights }\SpecialCharTok{/} \FunctionTok{sum}\NormalTok{(pk}\SpecialCharTok{$}\NormalTok{weights),}
+                    \AttributeTok{latest =}\NormalTok{ w[last, ])}
+\NormalTok{drift[}\FunctionTok{order}\NormalTok{(}\SpecialCharTok{{-}}\FunctionTok{abs}\NormalTok{(latest }\SpecialCharTok{{-}}\NormalTok{ basket))][}\DecValTok{1}\SpecialCharTok{:}\DecValTok{6}\NormalTok{]}
+\NormalTok{     code         item     basket     latest}
+  \DecValTok{1}\SpecialCharTok{:}   \DecValTok{88}\NormalTok{ Commodity }\DecValTok{88} \FloatTok{0.05331873} \FloatTok{0.04403237}
+  \DecValTok{2}\SpecialCharTok{:}   \DecValTok{89}\NormalTok{ Commodity }\DecValTok{89} \FloatTok{0.03494681} \FloatTok{0.04167485}
+  \DecValTok{3}\SpecialCharTok{:}   \DecValTok{54}\NormalTok{ Commodity }\DecValTok{54} \FloatTok{0.03912311} \FloatTok{0.03374479}
+  \DecValTok{4}\SpecialCharTok{:}   \DecValTok{32}\NormalTok{ Commodity }\DecValTok{32} \FloatTok{0.01777301} \FloatTok{0.02247788}
+  \DecValTok{5}\SpecialCharTok{:}   \DecValTok{86}\NormalTok{ Commodity }\DecValTok{86} \FloatTok{0.02114502} \FloatTok{0.02553760}
+  \DecValTok{6}\SpecialCharTok{:}   \DecValTok{20}\NormalTok{ Commodity }\DecValTok{20} \FloatTok{0.01975743} \FloatTok{0.01544543}
+\end{Highlighting}
+\end{Shaded}
+
+\subsection{Runs and groups}\label{runs-and-groups}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ismi\_run\_shares}\NormalTok{(}
+    \AttributeTok{x    =}\NormalTok{ x}
+\NormalTok{  , }\AttributeTok{kmax =} \DecValTok{5}
+\NormalTok{  )}
+\NormalTok{     k    positive   negative independent}
+  \DecValTok{1}\SpecialCharTok{:} \DecValTok{1} \FloatTok{0.411312408} \FloatTok{0.58868759}     \FloatTok{0.50000}
+  \DecValTok{2}\SpecialCharTok{:} \DecValTok{2} \FloatTok{0.163155677} \FloatTok{0.33989888}     \FloatTok{0.25000}
+  \DecValTok{3}\SpecialCharTok{:} \DecValTok{3} \FloatTok{0.061091216} \FloatTok{0.19012008}     \FloatTok{0.12500}
+  \DecValTok{4}\SpecialCharTok{:} \DecValTok{4} \FloatTok{0.022329893} \FloatTok{0.10796292}     \FloatTok{0.06250}
+  \DecValTok{5}\SpecialCharTok{:} \DecValTok{5} \FloatTok{0.008426375} \FloatTok{0.05887929}     \FloatTok{0.03125}
+\end{Highlighting}
+\end{Shaded}
+
+The PBS groups commodities into food and non-food. With the real data,
+form the groups from the commodity codes of the annex (food items come
+first in Annexure A); the stand-in has groups by construction:
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{grp }\OtherTok{\textless{}{-}} \ControlFlowTok{if}\NormalTok{ (real) }\FunctionTok{ifelse}\NormalTok{(pk}\SpecialCharTok{$}\NormalTok{items}\SpecialCharTok{$}\NormalTok{code }\SpecialCharTok{\textless{}=} \DecValTok{50}\NormalTok{, }\StringTok{"Food"}\NormalTok{, }\StringTok{"Non{-}food"}\NormalTok{) }\ControlFlowTok{else}\NormalTok{ pk}\SpecialCharTok{$}\NormalTok{items}\SpecialCharTok{$}\NormalTok{group}
+\NormalTok{g }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi\_by\_group}\NormalTok{(}
+      \AttributeTok{x      =}\NormalTok{ x}
+\NormalTok{    , }\AttributeTok{groups =}\NormalTok{ grp}
+\NormalTok{    , }\AttributeTok{k      =} \DecValTok{3}
+\NormalTok{    )}
+\FunctionTok{tapply}\NormalTok{(g}\SpecialCharTok{$}\NormalTok{ISMI, g}\SpecialCharTok{$}\NormalTok{group, stats}\SpecialCharTok{::}\NormalTok{sd, }\AttributeTok{na.rm =} \ConstantTok{TRUE}\NormalTok{)}
+\NormalTok{      goods  services }
+  \FloatTok{0.1489863} \FloatTok{0.1393096}
+\end{Highlighting}
+\end{Shaded}
+
+The food cut-off of 50 is a placeholder; check it against the annex
+before use.
+
+\section{Does Pakistan's index predict
+inflation?}\label{does-pakistans-index-predict-inflation}
+
+\texttt{ismi\_evaluate()} runs the tests of the paper with settings for
+a short history: horizons of six and twelve months, local projections to
+two years with six lags (each control enters with seven terms, which
+keeps the regressors well below the number of months), and out-of-sample
+forecasts from an initial window of three years with 24 validation
+forecasts for ridge.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{pk\_ctrl }\OtherTok{\textless{}{-}} \FunctionTok{intersect}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"pi3"}\NormalTok{, }\StringTok{"real\_rate"}\NormalTok{, }\StringTok{"pkr\_dep"}\NormalTok{, }\StringTok{"kse\_ret"}\NormalTok{, }\StringTok{"lsm\_growth"}\NormalTok{, }\StringTok{"oil\_growth"}\NormalTok{, }\StringTok{"m2\_growth"}\NormalTok{),}
+                     \FunctionTok{names}\NormalTok{(ctrl))}
+\NormalTok{pk\_ctrl}
+\NormalTok{  [}\DecValTok{1}\NormalTok{] }\StringTok{"pi3"}        \StringTok{"real\_rate"}  \StringTok{"pkr\_dep"}    \StringTok{"kse\_ret"}    \StringTok{"lsm\_growth"}
+\NormalTok{  [}\DecValTok{6}\NormalTok{] }\StringTok{"oil\_growth"}
+\NormalTok{ev }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi\_evaluate}\NormalTok{(}
+      \AttributeTok{x            =}\NormalTok{ x}
+\NormalTok{    , }\AttributeTok{data         =}\NormalTok{ ctrl}
+\NormalTok{    , }\AttributeTok{price        =} \StringTok{"cpi"}
+\NormalTok{    , }\AttributeTok{controls     =}\NormalTok{ pk\_ctrl}
+\NormalTok{    , }\AttributeTok{target       =} \StringTok{"pi12"}
+\NormalTok{    , }\AttributeTok{oos\_controls =}\NormalTok{ pk\_ctrl}
+\NormalTok{    , }\AttributeTok{horizons     =} \FunctionTok{c}\NormalTok{(}\DecValTok{6}\NormalTok{, }\DecValTok{12}\NormalTok{)}
+\NormalTok{    , }\AttributeTok{lp\_horizons  =} \DecValTok{0}\SpecialCharTok{:}\DecValTok{24}
+\NormalTok{    , }\AttributeTok{lp\_lags      =} \DecValTok{6}
+\NormalTok{    , }\AttributeTok{oos\_horizons =} \FunctionTok{c}\NormalTok{(}\DecValTok{6}\NormalTok{, }\DecValTok{12}\NormalTok{)}
+\NormalTok{    , }\AttributeTok{oos\_lags     =} \DecValTok{0}
+\NormalTok{    , }\AttributeTok{oos\_init     =} \DecValTok{36}
+\NormalTok{    , }\AttributeTok{oos\_start    =} \ConstantTok{NULL}
+\NormalTok{    , }\AttributeTok{ridge\_n\_val  =} \DecValTok{24}
+\NormalTok{    , }\AttributeTok{parts        =} \FunctionTok{c}\NormalTok{(}\StringTok{"insample"}\NormalTok{, }\StringTok{"lp"}\NormalTok{, }\StringTok{"ols"}\NormalTok{, }\StringTok{"ridge"}\NormalTok{)}
+\NormalTok{    , }\AttributeTok{start        =} \ConstantTok{NULL}
+\NormalTok{    , }\AttributeTok{end          =} \ConstantTok{NULL}
+\NormalTok{    )}
+\FunctionTok{ismi\_interpret}\NormalTok{(}
+    \AttributeTok{x =}\NormalTok{ ev}
+\NormalTok{  )}
+\NormalTok{  The index predicts inflation at }\DecValTok{1}\NormalTok{ of }\DecValTok{2}\NormalTok{ horizons }\ControlFlowTok{in} \FunctionTok{sample}\NormalTok{ (positive and significant at }\DecValTok{5}\NormalTok{\%).}
+  
+\NormalTok{  Findings}\SpecialCharTok{:}
+\NormalTok{    Horizon }\DecValTok{6}\NormalTok{ months, with controls}\SpecialCharTok{:}\NormalTok{ coefficient }\FloatTok{1.99}\NormalTok{ (s.e. }\FloatTok{0.82}\NormalTok{, }\AttributeTok{p =} \FloatTok{0.015}\NormalTok{, }\AttributeTok{n =} \DecValTok{95}\NormalTok{).}
+\NormalTok{    Horizon }\DecValTok{12}\NormalTok{ months, with controls}\SpecialCharTok{:}\NormalTok{ coefficient }\FloatTok{3.13}\NormalTok{ (s.e. }\FloatTok{1.72}\NormalTok{, }\AttributeTok{p =} \FloatTok{0.069}\NormalTok{, }\AttributeTok{n =} \DecValTok{89}\NormalTok{).}
+\NormalTok{    Price level after a one}\SpecialCharTok{{-}}\NormalTok{standard}\SpecialCharTok{{-}}\NormalTok{deviation index surprise}\SpecialCharTok{:}\NormalTok{ peak }\SpecialCharTok{{-}}\FloatTok{0.38}\SpecialCharTok{\% at horizon 22 (90\%}\NormalTok{ band}
+    \SpecialCharTok{{-}}\FloatTok{1.21}\NormalTok{ to }\SpecialCharTok{+}\FloatTok{0.44}\ErrorTok{)}\NormalTok{.}
+\NormalTok{    Out of }\FunctionTok{sample}\NormalTok{ (OLS) the index lowers the RMSFE }\ControlFlowTok{in} \DecValTok{2}\NormalTok{ of }\DecValTok{2}\NormalTok{ comparisons.}
+\NormalTok{    Ridge}\SpecialCharTok{:}\NormalTok{ adding the index changes the RMSFE by }\SpecialCharTok{{-}}\FloatTok{6.4}\SpecialCharTok{\% on average; against the random walk +6.1\%}\NormalTok{.}
+  
+\NormalTok{  Cautions}\SpecialCharTok{:}
+\NormalTok{    Few out}\SpecialCharTok{{-}}\NormalTok{of}\SpecialCharTok{{-}}\NormalTok{sample forecasts}\SpecialCharTok{:}\NormalTok{ the comparisons are imprecise.}
+\NormalTok{    Overlapping horizons make the effective sample much smaller than the number of periods.}
+  
+\NormalTok{  In}\SpecialCharTok{{-}}\NormalTok{sample coefficients are from Newey}\SpecialCharTok{{-}}\NormalTok{West regressions on a common sample; the out}\SpecialCharTok{{-}}\NormalTok{of}\SpecialCharTok{{-}}\NormalTok{sample}
+\NormalTok{  comparisons use expanding windows, so only data available at each date enter a forecast. A ratio}
+\NormalTok{  below }\DecValTok{1}\NormalTok{ (OLS) or a negative }\FunctionTok{change}\NormalTok{ (ridge) favours the index.}
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(ev}\SpecialCharTok{$}\NormalTok{insample}\SpecialCharTok{$}\NormalTok{table)}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.1379}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0776}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0776}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0776}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0776}}
+  >{\raggedright\arraybackslash}p{(\columnwidth - 24\tabcolsep) * \real{0.0690}}@{}}
+\toprule\noalign{}
+\begin{minipage}[b]{\linewidth}\raggedright
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(1)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(2)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(3)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(4)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(5)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(6)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(7)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(8)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(9)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(10)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(11)
+\end{minipage} & \begin{minipage}[b]{\linewidth}\raggedright
+(12)
+\end{minipage} \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+Inflation (y/y) & 0.474** & 0.332** & 0.333** & 0.117 & 0.128* & 0.147*
+& -0.009 & -0.115 & -0.115 & 0.036 & 0.106 & 0.116 \\
+& (0.128) & (0.062) & (0.062) & (0.077) & (0.076) & (0.075) & (0.142) &
+(0.102) & (0.101) & (0.182) & (0.203) & (0.201) \\
+S+ & & 4.354** & & & -0.729 & & & 2.970 & & & 0.815 & \\
+& & (1.783) & & & (1.244) & & & (2.928) & & & (2.243) & \\
+S- & & -5.133** & & & -2.699** & & & -3.922** & & & -3.736** & \\
+& & (0.993) & & & (0.818) & & & (1.707) & & & (1.832) & \\
+ISMI & & & 4.945** & & & 1.991** & & & 3.694** & & & 3.131* \\
+& & & (0.814) & & & (0.820) & & & (1.472) & & & (1.720) \\
+N & 95 & 95 & 95 & 95 & 95 & 95 & 89 & 89 & 89 & 89 & 89 & 89 \\
+R2 & 0.389 & 0.718 & 0.718 & 0.858 & 0.878 & 0.870 & 0.000 & 0.209 &
+0.209 & 0.511 & 0.546 & 0.539 \\
+Adjusted R2 & 0.383 & 0.709 & 0.712 & 0.847 & 0.865 & 0.858 & -0.011 &
+0.182 & 0.190 & 0.469 & 0.494 & 0.493 \\
+Controls & No & No & No & Yes & Yes & Yes & No & No & No & Yes & Yes &
+Yes \\
+Horizon & 6m & 6m & 6m & 6m & 6m & 6m & 12m & 12m & 12m & 12m & 12m &
+12m \\
+\end{longtable}
+
+With about eight years of index the standard errors are wide: Newey-West
+errors with \(h - 1\) lags on 90 to 100 observations are imprecise, so
+read the stars with care.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\FunctionTok{ismi\_plot\_irf}\NormalTok{(}
+    \AttributeTok{irf   =}\NormalTok{ ev}\SpecialCharTok{$}\NormalTok{lp}
+\NormalTok{  , }\AttributeTok{ylab  =} \StringTok{"Percent"}
+\NormalTok{  , }\AttributeTok{xlab  =} \StringTok{"Months after the surprise"}
+\NormalTok{  , }\AttributeTok{level =} \FloatTok{0.90}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics{ismi_04_pakistan_files/figure-pdf/fig-pk-lp-1.pdf}
+
+}
+
+\caption{\label{fig-pk-lp}Response of the CPI (percent) to a
+one-standard-deviation surprise in the index and in its two shares.}
+
+\end{figure}%
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\FunctionTok{ismi\_oos\_table}\NormalTok{(ev}\SpecialCharTok{$}\NormalTok{oos, }\StringTok{"ols"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}rrll@{}}
+\toprule\noalign{}
+n\_init & lags & h = 6 & h = 12 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+36 & 0 & 0.951 & 0.992 \\
+\end{longtable}
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{knitr}\SpecialCharTok{::}\FunctionTok{kable}\NormalTok{(}\FunctionTok{ismi\_oos\_table}\NormalTok{(ev}\SpecialCharTok{$}\NormalTok{oos, }\StringTok{"ridge"}\NormalTok{, }\StringTok{"vs\_rw"}\NormalTok{))}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{longtable}[]{@{}rrll@{}}
+\toprule\noalign{}
+n\_init & lags & h = 6 & h = 12 \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+36 & 0 & -1.2 & +13.5 \\
+\end{longtable}
+
+The out-of-sample comparisons rest on few forecasts; they become
+informative as the history grows.
+
+\section{Monetary tightening}\label{monetary-tightening}
+
+Figure 3a of the paper asks how the index responds to attempted
+disinflations. For Pakistan the analogue is the start of a monetary
+tightening by the SBP. The dates below are placeholders, not a dating of
+SBP policy; replace them with the months your reading of the Monetary
+Policy Statements identifies.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{episodes }\OtherTok{\textless{}{-}} \FunctionTok{as.Date}\NormalTok{(}\FunctionTok{c}\NormalTok{(}\StringTok{"2019{-}01{-}01"}\NormalTok{, }\StringTok{"2022{-}04{-}01"}\NormalTok{))}
+\NormalTok{D }\OtherTok{\textless{}{-}} \FunctionTok{merge}\NormalTok{(ctrl, x}\SpecialCharTok{$}\NormalTok{data, }\AttributeTok{by =} \StringTok{"date"}\NormalTok{)}
+\NormalTok{D[, ISMI\_pp }\SpecialCharTok{:}\ErrorTok{=} \DecValTok{100} \SpecialCharTok{*}\NormalTok{ ISMI]}
+\NormalTok{irf\_mp }\OtherTok{\textless{}{-}}
+  \FunctionTok{ismi\_lp\_shock}\NormalTok{(}
+      \AttributeTok{data     =}\NormalTok{ D}
+\NormalTok{    , }\AttributeTok{y        =} \StringTok{"ISMI\_pp"}
+\NormalTok{    , }\AttributeTok{shock    =} \FunctionTok{as.numeric}\NormalTok{(D}\SpecialCharTok{$}\NormalTok{date }\SpecialCharTok{\%in\%}\NormalTok{ episodes)}
+\NormalTok{    , }\AttributeTok{controls =} \FunctionTok{character}\NormalTok{(}\DecValTok{0}\NormalTok{)}
+\NormalTok{    , }\AttributeTok{horizons =} \DecValTok{0}\SpecialCharTok{:}\DecValTok{18}
+\NormalTok{    , }\AttributeTok{L        =} \DecValTok{6}
+\NormalTok{    , }\AttributeTok{start    =} \ConstantTok{NULL}
+\NormalTok{    , }\AttributeTok{end      =} \ConstantTok{NULL}
+\NormalTok{    )}
+\FunctionTok{ismi\_plot\_irf}\NormalTok{(}
+    \AttributeTok{irf   =}\NormalTok{ irf\_mp}
+\NormalTok{  , }\AttributeTok{ylab  =} \StringTok{"ISMI (percentage points)"}
+\NormalTok{  , }\AttributeTok{xlab  =} \StringTok{"Months after the start"}
+\NormalTok{  , }\AttributeTok{level =} \FloatTok{0.90}
+\NormalTok{  )}
+\end{Highlighting}
+\end{Shaded}
+
+\begin{figure}[H]
+
+\centering{
+
+\includegraphics{ismi_04_pakistan_files/figure-pdf/fig-pk-shock-1.pdf}
+
+}
+
+\caption{\label{fig-pk-shock}Response of ISMI (percentage points) to the
+start of a tightening (placeholder dates).}
+
+\end{figure}%
+
+With two or three episodes the response is the average of a handful of
+paths, and its bands are wide.
+
+\section{Notes for the Pakistan
+analysis}\label{notes-for-the-pakistan-analysis}
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Urban and rural.} Repeat with \texttt{area\ =\ "rural"}; the
+  rural basket gives food a larger weight.
+\item
+  \textbf{Administered prices.} Electricity, gas and motor fuel prices
+  are set or revised by the government and OGRA, so their residuals come
+  in steps, not runs. Dropping them, or giving them their own group,
+  separates policy-driven momentum from market momentum.
+\item
+  \textbf{Seasonality.} Perishable food prices in Pakistan are strongly
+  seasonal (Ramadan, harvests). The rolling AR(1) does not remove a
+  seasonal pattern; pass month dummies through \texttt{xreg} (a
+  \(T\times q\) matrix used in every benchmark), or use seasonally
+  adjusted indices.
+\item
+  \textbf{Base changes.} Each commodity is linked separately, so a
+  commodity missing from either base is dropped or enters only from
+  2016; check the number of commodities per month after splicing.
+\end{itemize}
+
+\section{Reference}\label{reference}
+
+Lansing, K. J. and Shapiro, A. H. (2026). Measuring inflation shock
+momentum. Federal Reserve Bank of San Francisco Working Paper 2026-10.
+\url{https://doi.org/10.24148/wp2026-10}
+
+
+
+
+\end{document}

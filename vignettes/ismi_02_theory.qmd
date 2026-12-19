@@ -1,0 +1,681 @@
+---
+title: "Theory of the Inflation Shock Momentum Index"
+author: "Muhammad Yaseen"
+date: last-modified
+format:
+  html:
+    self-contained: true
+    number-sections: true
+    toc: true
+    toc-depth: 3
+    highlight-style: pygments
+    code-tools: true
+    html-math-method: mathjax
+vignette: >
+  %\VignetteIndexEntry{Theory of the Inflation Shock Momentum Index}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+{{< include _ismi-macros.md >}}
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse   = TRUE
+  , comment    = " "
+  , fig.width  = 7
+  , fig.height = 4.2
+  , dev        = if (knitr::is_latex_output()) "tikz" else "svg"
+  , sanitize   = knitr::is_latex_output()
+  )
+# PDF version: figures are TikZ pictures typeset by LaTeX in the font of the document (S+ and S- in TeX), and
+# tables made with ismi_table() get booktabs rules
+if (knitr::is_latex_output()) {
+  options(
+      ismi.tex                  = TRUE
+    , tikzDefaultEngine         = "xetex"
+    , tikzSanitizeCharacters    = c("%", "&", "#")
+    , tikzReplacementCharacters = c("\\%", "\\&", "\\#")
+    , tikzMetricsDictionary     = file.path(tempdir(), "ismi-tikz-metrics")
+    )
+}
+if (requireNamespace("ismi", quietly = TRUE)) library(ismi) else
+  pkgload::load_all(export_all = FALSE, helpers = FALSE, quiet = TRUE)
+library(ggplot2)
+options(ismi.threads = 1)
+```
+
+# Overview
+
+This vignette sets out every piece of theory behind the package: the model that motivates the index, the rolling
+benchmark, the momentum indicators and their probabilities, the shares and their behaviour when there is no momentum,
+the weights (spending shares in the US, a fixed basket in Pakistan), the generalizations of the method (frequency,
+expanding windows, other benchmarks, $k$-of-$m$ runs, size thresholds, the delay of the weights), and the statistics
+used to test the index:
+forecast regressions with overlapping outcomes, local projections, expanding-window least squares, ridge regression
+with a recursively chosen penalty, and the Diebold-Mariano test. Results are stated with proofs or derivations, and
+each is checked numerically with the package's functions. Equation numbers in brackets, such as (3), refer to Lansing
+and Shapiro (2026).
+
+| Symbol | Meaning |
+|---|---|
+| $\pi_{i,t}$ | monthly inflation of category $i$ in month $t$, $1200\,\Delta\log P_{i,t}$ |
+| $\pi_t$ | aggregate inflation; $\pi^{(12)}_t$ its 12-month rate |
+| $W$ | the rolling window, counted in price levels (120 months) |
+| $p$ | the order of the benchmark autoregression |
+| $\epsh_{i,s|t}$ | the residual for month $s$ of the benchmark fitted on the window ending in $t$ |
+| $k$ | the run length (3 in the baseline) |
+| $M^{\pm}_{i,t}$ | momentum indicators: the last $k$ residuals are all positive (negative) |
+| $\omega_{i,t}$ | the weight of category $i$, its spending share in month $t-1$ |
+| $S^{\pm}_t$ | positive and negative momentum shares |
+| $\ISMI_t$ | $S^+_t - S^-_t$ |
+| $q_k(\alpha)$ | the probability of $k$ consecutive positive Gaussian AR(1) shocks |
+| $h$ | the forecast horizon in months |
+
+# The model behind the index
+
+## Inertia and shock persistence
+
+Lansing and Shapiro posit that monthly inflation follows
+$$
+\pi_t = \mu + \rho\,\pi_{t-1} + \varepsilon_t, \qquad \varepsilon_t = \alpha\,\varepsilon_{t-1} + u_t, \tag{1-2}
+$$
+with $u_t$ white noise. Here $\rho$ is the *intrinsic inertia* of inflation and $\alpha$ the *persistence of its
+shocks*. When $\alpha = 0$ a shock dies at once; when $\alpha > 0$ a positive shock tends to be followed by more
+positive shocks. In this sense $\alpha$ measures inflation shock momentum.
+
+**Proposition 1 (the restricted AR(2)).** Under (1-2),
+$$
+\pi_t = \mu(1-\alpha) + (\rho + \alpha)\,\pi_{t-1} - \rho\alpha\,\pi_{t-2} + u_t .
+$$
+
+*Proof.* From (1), $\varepsilon_t = \pi_t - \mu - \rho\pi_{t-1}$, and likewise $\varepsilon_{t-1} = \pi_{t-1} - \mu -
+\rho\pi_{t-2}$. Substituting both into (2) gives
+$\pi_t - \mu - \rho\pi_{t-1} = \alpha(\pi_{t-1} - \mu - \rho\pi_{t-2}) + u_t$; collecting terms gives the result.
+$\square$
+
+The AR(2) coefficients $\phi_1 = \rho + \alpha$ and $\phi_2 = -\rho\alpha$ determine $\rho$ and $\alpha$ only as the two
+roots of $z^2 - \phi_1 z - \phi_2 = 0$: the data cannot tell which root is inertia and which is shock persistence.
+This is the first reason the paper does not estimate $\alpha$. The second is that $\alpha$ has no sign: the same
+$\alpha$ fits a run of positive shocks and a run of negative ones. The third is that any estimate averages over the
+whole estimation window.
+
+```{r}
+co <-
+  ismi_ar2(
+      rho   = 0.5
+    , alpha = 0.3
+    )
+co
+ismi_ar2_roots(
+    phi1 = co[1, "phi1"]
+  , phi2 = co[1, "phi2"]
+  )
+```
+
+## Time-series momentum
+
+**Proposition 2 (footnote 4).** Under (1-2) with $|\rho|, |\alpha| < 1$,
+$$
+\Corr(\Delta\pi_t, \Delta\pi_{t-1}) = \frac{\rho + \alpha + \rho\alpha - 1}{2},
+$$
+which increases in both $\rho$ and $\alpha$.
+
+*Proof.* Let $r_j$ be the autocorrelations of the stationary AR(2) of Proposition 1. The Yule-Walker equations give
+$r_1 = \phi_1/(1 - \phi_2)$ and $r_2 = \phi_1 r_1 + \phi_2$. With $\gamma_j$ the autocovariances,
+$\Cov(\Delta\pi_t, \Delta\pi_{t-1}) = 2\gamma_1 - \gamma_0 - \gamma_2$ and $\Var(\Delta\pi_t) = 2(\gamma_0 - \gamma_1)$,
+so
+$$
+\Corr(\Delta\pi_t, \Delta\pi_{t-1}) = \frac{2r_1 - 1 - r_2}{2(1 - r_1)} .
+$$
+Here $r_1 = (\rho + \alpha)/(1 + \rho\alpha)$, so $1 - r_1 = (1 - \rho)(1 - \alpha)/(1 + \rho\alpha)$. Also
+$2r_1 - 1 - r_2 = r_1(2 - \phi_1) - 1 - \phi_2$, which equals
+$\{(\rho+\alpha)(2 - \rho - \alpha) - (1 + \rho\alpha)(1 - \rho\alpha)\}/(1 + \rho\alpha)$. The numerator expands to
+$-(1-\rho)(1-\alpha)(1 - \rho - \alpha - \rho\alpha)$. Dividing gives the result. The derivatives
+$(1 + \alpha)/2$ and $(1 + \rho)/2$ are positive. $\square$
+
+```{r}
+acf_dpi <- function(rho, alpha) {
+  phi1 <- rho + alpha
+  phi2 <- -rho * alpha
+  r1 <- phi1 / (1 - phi2)
+  r2 <- phi1 * r1 + phi2
+  (2 * r1 - 1 - r2) / (2 * (1 - r1))
+}
+grid <- expand.grid(rho = c(0, 0.3, 0.6, 0.9), alpha = c(-0.2, 0.2, 0.5))
+max(abs(acf_dpi(grid$rho, grid$alpha) - ismi_momentum_corr(rho = grid$rho, alpha = grid$alpha)))
+```
+
+# The rolling benchmark
+
+For each category the benchmark is an AR($p$) with a constant,
+$$
+\pi_{i,s} = \mu_i + \sum_{l=1}^{p}\rho_{i,l}\,\pi_{i,s-l} + \varepsilon_{i,s}, \qquad s = t - W + 1 + p, \dots, t, \tag{3}
+$$
+re-estimated by least squares on a trailing window for every month $t$. The window is counted in price levels: the
+window ending in $t$ uses the prices of months $t - W, \dots, t$. So $W + 1$ price levels give $W$ inflation rates, of
+which the first $p$ serve as lags. With $W = 120$ the first window of the paper uses the prices of January 1959 to
+January 1969 and the outcomes of March 1959 to January 1969 ($W - p = 119$ of them). From each window the package
+keeps the last $K$ residuals $\epsh_{i,t-j|t}$, $j = 0, \dots, K-1$. It also keeps two persistence measures:
+$\hat\rho_{i,t} = \sum_l \hat\rho_{i,l}$, and the two-step residual persistence $\hat\alpha_{i,t}$, the slope of an
+AR(1) with a constant fitted to the window's residuals (footnote 5).
+
+```{r}
+set.seed(4)
+dates <- ismi_months("1959-01-01", "1969-01-01")
+pi <- ismi_inflation(matrix(100 * exp(cumsum(stats::rnorm(length(dates), 0, 0.01)))))
+r <-
+  ismi_rolling(
+      pi      = pi
+    , p       = 1
+    , window  = 120
+    , t_idx   = length(dates)
+    , K       = 3
+    , xreg    = NULL
+    , threads = 1
+    )
+rows <- 3:length(dates)
+format(dates[range(rows)], "%b %Y")
+e <- stats::resid(stats::lm(pi[rows, 1] ~ pi[rows - 1, 1]))
+all.equal(unname(r$tail[length(dates), 1, ]), unname(rev(utils::tail(e, 3))))
+```
+
+Two properties of least-squares residuals matter below. First, within a window they sum to zero and are orthogonal
+to the lags, so even under a correct benchmark the last $k$ residuals are slightly negatively dependent; with $W - p
+= 119$ outcomes the effect is of order $1/W$. Second, the residuals measure deviations from the benchmark, not the
+shocks $\varepsilon_t$ of (1-2): a run of residuals of one sign is evidence that the benchmark has drifted away from
+the current data.
+
+# Momentum indicators and the probability of runs
+
+## Definition
+
+A category has positive (negative) shock momentum in month $t$ when its last $k$ residuals are all positive
+(negative):
+$$
+M^{+}_{i,t} = \prod_{j=0}^{k-1}\one(\epsh_{i,t-j|t} > 0), \qquad
+M^{-}_{i,t} = \prod_{j=0}^{k-1}\one(\epsh_{i,t-j|t} < 0). \tag{4-5}
+$$
+The two cannot both be 1, so $M^+_{i,t} - M^-_{i,t} \in \{-1, 0, 1\}$.
+
+## Probabilities of runs under a Gaussian AR(1)
+
+Let $\varepsilon_t$ be the stationary Gaussian AR(1) of (2), $|\alpha| < 1$, and let
+$q_k(\alpha) = \Pr(\varepsilon_t > 0, \dots, \varepsilon_{t+k-1} > 0)$. By symmetry this is also the probability of
+$k$ negative shocks.
+
+**Lemma 1 (Sheppard's formula, (16)).** For a centred bivariate normal pair with correlation $r$,
+$\Pr(X > 0, Y > 0) = \tfrac14 + \arcsin(r)/(2\pi)$.
+
+*Proof.* Write $X = Z_1$ and $Y = rZ_1 + \sqrt{1-r^2}\,Z_2$ with $Z_1$, $Z_2$ independent standard normals. The vector
+$(Z_1, Z_2)$ has a uniform direction $\theta$. The half-plane $X > 0$ is the set of directions $\theta \in (-\pi/2,
+\pi/2)$. The half-plane $Y > 0$ is a half-plane whose boundary makes the angle $\arcsin r$ with that of $X > 0$. Their
+intersection is a wedge of angle $\pi/2 + \arcsin r$. Its probability is that angle divided by $2\pi$. $\square$
+
+Since $\Pr(\varepsilon_{t-1} > 0) = 1/2$, the probability that a positive shock is followed by another is
+$$
+p = \Pr(\varepsilon_t > 0 \mid \varepsilon_{t-1} > 0) = \tfrac12 + \arcsin(\alpha)/\pi . \tag{17}
+$$
+
+**Proposition 3 (three shocks, (18)).**
+$$
+q_3(\alpha) = \frac18 + \frac{2\arcsin\alpha + \arcsin\alpha^2}{4\pi}.
+$$
+
+*Proof.* For a centred trivariate normal vector with correlations $r_{12}, r_{13}, r_{23}$, a sign pattern that is not
+constant has exactly two pairs whose signs disagree. Hence
+$\Pr(\text{signs not all equal}) = \tfrac12\sum_{i<j}\Pr(\text{signs of } X_i, X_j \text{ disagree})$. By Lemma 1, the
+pair $i, j$ disagrees with probability $\tfrac12 - \arcsin(r_{ij})/\pi$. So
+$\Pr(\text{all equal}) = 1 - \tfrac12\sum_{i<j}\{\tfrac12 - \arcsin(r_{ij})/\pi\} = \tfrac14 + \sum_{i<j}\arcsin(r_{ij})/(2\pi)$.
+By symmetry, all positive is half of all equal:
+$q = \tfrac18 + \sum_{i<j}\arcsin(r_{ij})/(4\pi)$. For three consecutive AR(1) shocks, $r_{12} = r_{23} = \alpha$
+and $r_{13} = \alpha^2$. $\square$
+
+**Proposition 4 (any $k$, (19)).** $q_k(\alpha) = \Phi_k\{0; R_k(\alpha)\}$, the centred normal orthant probability with
+correlation matrix $[R_k(\alpha)]_{ij} = \alpha^{|i-j|}$. For $0 \le \alpha < 1$, $q_k$ increases in $\alpha$ for every
+$k \ge 2$.
+
+*Proof.* The vector $(\varepsilon_t, \dots, \varepsilon_{t+k-1})$ is centred normal with this correlation matrix, and the
+event is the negative orthant of $-\varepsilon$. For $0 \le \alpha_1 < \alpha_2 < 1$ every off-diagonal entry
+$\alpha^{|i-j|}$ is larger at $\alpha_2$. Slepian's inequality says the orthant probability of a centred normal vector
+increases when its correlations increase with the variances fixed. $\square$
+
+**Computing $q_k$ for $k \ge 4$.** The signs are not Markov, but the shock values are. Let $f_j(y)$ be the density of
+$\varepsilon_{t+j-1}$ at $y > 0$ jointly with the event that the earlier $j - 1$ shocks were positive. With
+$s = \sqrt{1-\alpha^2}$, the conditional density of $\varepsilon_{t+j}$ given $\varepsilon_{t+j-1} = x$ is
+$\phi\{(y - \alpha x)/s\}/s$, so
+$$
+f_1(x) = \phi(x), \qquad f_{j+1}(y) = \int_0^\infty f_j(x)\,\frac1s\,\phi\Bigl(\frac{y-\alpha x}{s}\Bigr)\,dx,
+\qquad q_k(\alpha) = \int_0^\infty f_k(y)\,dy .
+$$
+`ismi_run_probability()` evaluates these $k - 1$ one-dimensional integrals by Gauss-Legendre quadrature with 150 nodes
+on $[0, 9]$. The result is deterministic and accurate to about $10^{-12}$, so it is smooth and monotone in $\alpha$;
+general-purpose multivariate normal routines are randomized or lose accuracy near $\alpha = 0$. A check against the
+closed form for $k = 3$:
+
+```{r}
+max(abs(ismi_run_probability(alpha = seq(-0.9, 0.9, by = 0.1), k = 3) -
+        vapply(seq(-0.9, 0.9, by = 0.1), function(al) ismi:::.ismi_orthant_ar1(al, 3), 0)))
+```
+
+The sign process is not Markov: the sign of $\varepsilon_{t-2}$ carries information on the size of $\varepsilon_{t-1}$,
+and so on the sign of $\varepsilon_t$. The Markov approximation $\tfrac12 p^{k-1}$ is exact for $k \le 2$ only. The
+error is small for moderate $\alpha$:
+
+```{r}
+a <- c(-0.5, 0, 0.3, 0.6, 0.9)
+tab <- data.frame(
+    alpha  = a
+  , exact3 = ismi_run_probability(alpha = a, k = 3, sign = "positive")
+  , markov3 = ismi_run_probability_markov(alpha = a, k = 3)
+  , exact5 = ismi_run_probability(alpha = a, k = 5, sign = "positive")
+  , markov5 = ismi_run_probability_markov(alpha = a, k = 5)
+  )
+ismi_table(
+    x      = tab
+  , digits = 4
+  )
+```
+
+The exact probabilities agree with simulation:
+
+```{r}
+set.seed(1)
+e <- as.numeric(stats::arima.sim(list(ar = 0.5), 4e5))
+n <- length(e)
+c(simulated = mean(e[1:(n - 3)] > 0 & e[2:(n - 2)] > 0 & e[3:(n - 1)] > 0 & e[4:n] > 0),
+  exact = ismi_run_probability(alpha = 0.5, k = 4, sign = "positive"))
+```
+
+```{r}
+#| label: fig-runs
+#| fig-cap: "Probability of k consecutive positive shocks of a Gaussian AR(1) (Figure A3 of the paper)."
+al <- seq(-0.95, 0.95, by = 0.05)
+d <- do.call(rbind, lapply(2:5, function(k) data.frame(alpha = al, k = factor(k), q = ismi_run_probability(al, k))))
+ggplot(d, aes(alpha, q, colour = k, linetype = k)) +
+  geom_line(linewidth = 0.5) +
+  scale_colour_grey(start = 0, end = 0.6) +
+  labs(
+      x = if (knitr::is_latex_output()) "Shock persistence $\\alpha$" else expression("Shock persistence " * alpha)
+    , y = if (knitr::is_latex_output()) "Probability of $k$ positive shocks" else "Probability of k positive shocks"
+    ) +
+  theme_ismi(legend = "right")
+```
+
+# The momentum shares and the index
+
+## Definition and bounds
+
+With weights $\omega_{i,t} \ge 0$, $\sum_i\omega_{i,t} = 1$, dated $t - 1$,
+$$
+S^{+}_t = \sum_{i=1}^{N}\omega_{i,t}M^{+}_{i,t}, \qquad S^{-}_t = \sum_{i=1}^{N}\omega_{i,t}M^{-}_{i,t}, \qquad
+\ISMI_t = S^{+}_t - S^{-}_t. \tag{6-8}
+$$
+
+**Proposition 5.** $0 \le S^{\pm}_t$, $S^+_t + S^-_t \le 1$, and $-1 \le \ISMI_t \le 1$. $\ISMI_t = 1$ only when every
+category with positive weight is in a positive run.
+
+*Proof.* $M^+_{i,t} + M^-_{i,t} \le 1$ for each $i$; multiply by $\omega_{i,t}$ and sum. $\square$
+
+The index is a diffusion index: the net share of the basket under persistent upward pressure. It is not the size of
+that pressure.
+
+## The index when there is no momentum
+
+**Proposition 6.** Suppose the benchmark residuals of different categories are independent, and those of category $i$
+are a symmetric stationary sequence whose runs of $k$ have probability $q_{k,i}$. Then
+$$
+\E(\ISMI_t) = 0, \qquad \Var(\ISMI_t) = 2\sum_{i}\omega_{i,t}^2\,q_{k,i} .
+$$
+With independent shocks, $q_{k,i} = 2^{-k}$ and $\mathrm{sd}(\ISMI_t) = \sqrt{2^{1-k}/N_{\mathrm{eff}}}$, where
+$N_{\mathrm{eff}} = 1/\sum_i\omega_{i,t}^2$ is the effective number of categories.
+
+*Proof.* By symmetry $\E M^+_{i,t} = \E M^-_{i,t} = q_{k,i}$. Since $M^+M^- = 0$,
+$\E(M^+ - M^-)^2 = \E M^+ + \E M^- = 2q_{k,i}$. Independence across categories adds the variances. $\square$
+
+This gives a null band for the index. With 130 equally weighted categories and $k = 3$ its standard deviation is
+$\sqrt{0.25/130} \approx 0.044$, so swings of $\pm0.3$ in US data are far outside it. Under the null the run shares of
+Figure A2 of the paper would be $2^{-k}$: 0.125 for $k = 3$, against the observed 0.13 and 0.17. On a simulated panel
+with no common force the simulated standard deviation matches the formula:
+
+```{r}
+sim0 <-
+  ismi_simulate(
+      n_months     = 600
+    , n_categories = 60
+    , start        = "1959-01-01"
+    , phi          = 0
+    , sd_g         = 1e-8
+    , basket       = FALSE
+    , base_period  = NULL
+    , seed         = 2
+    )
+x0 <-
+  ismi(
+      prices      = sim0$prices
+    , dates       = sim0$dates
+    , weights     = sim0$expenditures
+    , weight_type = "expenditure"
+    , window      = 120
+    , k           = 3
+    )
+ok <- !is.na(x0$data$ISMI)
+w2 <- rowSums(x0$w_lag[ok, ]^2, na.rm = TRUE)
+c(
+    simulated_sd = stats::sd(x0$data$ISMI[ok])
+  , sd_iid       = sqrt(mean(2 * w2 * 2^-3))
+  , sd_ar1       = sqrt(mean(2 * w2 * mean(ismi_run_probability(sim0$params$alpha, k = 3))))
+  )
+```
+
+The simulated shocks are AR(1) with small $\alpha_i$, so `sd_ar1` uses their run probabilities; `sd_iid` uses
+$2^{-k}$. The benchmark AR(1) absorbs part of the shock persistence, and window residuals are slightly negatively
+dependent, so the simulated value lies near or below these two.
+
+## Common momentum
+
+With a common persistent force, as in `ismi_simulate()` with $\phi$ near 1, a stretch of positive force pushes many
+categories' residuals positive together. The shares then move far outside the null band, which is the
+pattern the index is built to detect:
+
+```{r}
+sim1 <-
+  ismi_simulate(
+      n_months     = 600
+    , n_categories = 60
+    , start        = "1959-01-01"
+    , phi          = 0.985
+    , sd_g         = 0.6
+    , basket       = FALSE
+    , base_period  = NULL
+    , seed         = 2
+    )
+x1 <-
+  ismi(
+      prices      = sim1$prices
+    , dates       = sim1$dates
+    , weights     = sim1$expenditures
+    , weight_type = "expenditure"
+    )
+ok <- !is.na(x1$data$ISMI)
+c(sd_with_common_force = stats::sd(x1$data$ISMI[ok]),
+  correlation_with_force = stats::cor(x1$data$ISMI[ok], sim1$common[ok]))
+```
+
+## Alternative weights (equations 12-14)
+
+Weighting factors $\phi_{i,t}$ multiply the spending shares, and the products are renormalized over all categories,
+including those without a run:
+$$
+\tilde\omega_{i,t}(\phi) = \frac{\omega_{i,t}\phi_{i,t}}{\sum_j\omega_{j,t}\phi_{j,t}}, \qquad
+\phi_{i,t} \in \Bigl\{\Bigl|\sum_{j=0}^{2}\epsh_{i,t-j|t}\Bigr|/\hat\sigma_{i,t},\;
+\{1 - \min(\hat\rho_{i,t}, 0.9)\}^{-1},\; 1 - \min(\hat\alpha_{i,t}, 0.9)\Bigr\}.
+$$
+The first weights large shocks more, the second weights categories with persistent inflation more, and the third
+weights categories in which a run is unlikely (low residual persistence) more, because a run is more informative
+there. `ismi_variant(x, scheme = )` computes each variant from the stored residuals without refitting.
+
+## Weights of a fixed-basket index
+
+The US weights are monthly spending shares. A Laspeyres consumer price index such as Pakistan's has fixed basket
+weights $w_i$ (base period $b$, $\sum_i w_i = 1$):
+$L_t = \sum_i w_i P_{i,t}/P_{i,b}$.
+
+**Proposition 7.** The monthly change of a Laspeyres index is the average of the commodity changes, weighted by the
+effective shares of the previous month:
+$$
+\frac{L_t}{L_{t-1}} - 1 = \sum_i s_{i,t-1}\Bigl(\frac{P_{i,t}}{P_{i,t-1}} - 1\Bigr), \qquad
+s_{i,t-1} = \frac{w_i P_{i,t-1}/P_{i,b}}{\sum_j w_j P_{j,t-1}/P_{j,b}} .
+$$
+
+*Proof.* Write $L_t = \sum_i (w_i P_{i,t-1}/P_{i,b})(P_{i,t}/P_{i,t-1})$, divide by $L_{t-1} = \sum_i w_i
+P_{i,t-1}/P_{i,b}$, and subtract 1. $\square$
+
+So the right weight of commodity $i$ in month $t$ is $s_{i,t-1}$, the basket weight times the price relative to the
+base. This is what `ismi_weights(type = "basket")` computes. Weights drift towards commodities whose prices rose
+most.
+
+```{r}
+P <- cbind(c(100, 120, 150), c(100, 100, 110))
+w <- c(0.5, 0.5)
+L <- as.vector(P %*% w)
+s <- ismi_weights(weights = w, prices = P, type = "basket", base = 100)
+c(direct = L[3] / L[2] - 1, weighted = sum(s[3, ] * (P[3, ] / P[2, ] - 1)))
+```
+
+## Linking two bases
+
+When an index on an old base must be linked to a new base, the old series is rescaled by the ratio of the two series'
+means over an overlap $O$: $\tilde P^{\text{old}}_t = P^{\text{old}}_t\,\bar P^{\text{new}}_O/\bar P^{\text{old}}_O$.
+Rescaling leaves $\Delta\log P$ unchanged, so the linked series has the old series' inflation before the link and the
+new one's after it (`ismi_splice()`). The benchmark residuals are therefore unaffected, except in the single month
+where the two bases meet.
+
+## The aggregate indicator
+
+Applied to one aggregate series, the same filter gives $M^+_t - M^-_t \in \{-1, 0, 1\}$ (Figure A5). By Proposition 6,
+with $N_{\text{eff}} = 1$, its variance is $2q_k$, against $2q_k/N_{\text{eff}}$ for the category index. The category
+data average over many simultaneous signals, which is the paper's case for them: about 100 new observations a month
+instead of one.
+
+# Generalizations of the method
+
+The paper fixes one design: monthly data, an AR(1) on a ten-year rolling window, three consecutive residuals, weights
+dated $t-1$. Each piece is an option of `ismi()`; this section states what each one does.
+
+## Frequency
+
+With $m$ periods per year ($m = 12$ monthly, $4$ quarterly), inflation is $\pi_{i,t} = 100\,m\,\Delta\log P_{i,t}$
+(annualized percent), the default window is $10m$ periods, the default minimum expanding window $3m$, and
+year-over-year inflation is $100(p_t/p_{t-m} - 1)$. Only signs of residuals enter the indicators, so the scale is
+immaterial; what changes with the frequency is the clock. Three quarters in a row is a run of nine months, so a
+quarterly index with $k = 3$ reacts more slowly than a monthly one with $k = 3$, but each of its residuals averages
+out more noise.
+
+## Expanding windows
+
+The window $\mathcal W_t = \{f_i + p, \dots, t\}$ starts at the first inflation observation $f_i$ of the category and
+grows by one period at a time, once it has $W_0$ observations. All of the category's history then informs the
+benchmark, which is useful when the history is short (a CPI base introduced recently), but the benchmark adapts
+slowly to a change in trend inflation: after a shift in the mean, an expanding window keeps predicting the old mean
+for long, and the residuals of the category stay of one sign. Runs then become more frequent than with a rolling
+window, and the index partly reflects the change in trend rather than shocks around it.
+
+## The benchmark model
+
+* **AR($q$) chosen by BIC.** In every window, orders $q = 0, \dots, p_{\max}$ are fitted on a common sample of
+  outcomes (the last $W - p_{\max}$, so that the residual sums of squares are comparable), and the order minimizing
+  $$
+  \mathrm{BIC}(q) = n\log(\mathrm{RSS}_q/n) + (q + 1 + d)\log n
+  $$
+  is kept ($d$ common regressors). The criterion is consistent for the order of a finite autoregression; the order
+  used is returned in `roll$order`.
+* **Window mean** ($p = 0$). The residual is the deviation from the window average. A category whose inflation is
+  persistent will spend long stretches above or below its average, so runs are frequent; the index then measures
+  persistence of inflation itself as much as persistence of shocks.
+* **Linear trend.** A constant and a time trend: the residual is the deviation from the window's trend line.
+* **Your own forecasts.** With forecasts $E_{t-1}\pi_{i,t}$ made with data up to $t-1$ (a survey, or another model),
+  the residual is the forecast error. With the naive forecast $E_{t-1}\pi_{i,t} = \pi_{i,t-1}$ the residual is
+  $\Delta\pi_{i,t}$, and a run is three accelerations in a row; Proposition 2 gives the autocorrelation of
+  $\Delta\pi_t$ under the model (1-2), which governs how often such runs occur.
+
+On the same panel, the index under the different benchmarks:
+
+```{r}
+pn1 <-
+  ismi_panel(
+      prices      = sim1$prices
+    , dates       = sim1$dates
+    , weights     = sim1$expenditures
+    , weight_type = "expenditure"
+    )
+pi1 <- ismi_inflation(sim1$prices)
+naive <- rbind(NA, pi1[-nrow(pi1), ])
+v <- sapply(c("ar", "ar_bic", "mean", "trend", "user"), function(b)
+  ismi(
+      prices    = pn1
+    , benchmark = b
+    , expected  = if (b == "user") naive else NULL
+    , start     = "1970-01-01"
+    )$data$ISMI)
+round(stats::cor(v, use = "complete.obs"), 2)
+```
+
+## Runs of $k$ out of $m$
+
+The rule "at least $k$ of the last $m$ residuals are positive" tolerates one interruption of a run. With
+$m/2 < k \le m$ a category cannot be in a positive and a negative run at once: both would need at least $2k > m$
+residuals. For independent symmetric residuals the probability of a positive $k$-of-$m$ run is binomial,
+$$
+q_{k,m} = 2^{-m}\sum_{j=k}^{m}\binom{m}{j},
+$$
+so that $q_{3,3} = 1/8$ and $q_{3,4} = 5/16$. The rule raises the share of categories in runs and makes the index
+less sensitive to one contrary month; by Proposition 6, its standard deviation without momentum is
+$\sqrt{2 q_{k,m}/N_{\mathrm{eff}}}$.
+
+```{r}
+set.seed(5)
+e <- matrix(stats::rnorm(4e5), ncol = 4)
+c(simulated = mean(rowSums(e > 0) >= 3), binomial = sum(choose(4, 3:4)) / 2^4)
+```
+
+## A size threshold
+
+With `min_size` $= c > 0$, a residual counts only if it exceeds $c$ residual standard deviations:
+$z_{i,s} = \hat\varepsilon_{i,s|t}/\hat\sigma_{i,t}$ must be $> c$ (or $< -c$). For independent normal residuals
+the probability of a positive run of $k$ is $\{1 - \Phi(c)\}^k$: at $c = 0.5$ and $k = 3$, $0.031$ instead of
+$0.125$. The threshold removes runs of small surprises, so the index counts only categories hit by sizeable
+shocks; it becomes sparser, and with few categories it is mostly zero.
+
+```{r}
+c(simulated = mean(rowSums(e[, 1:3] > 0.5) == 3), formula = (1 - stats::pnorm(0.5))^3)
+```
+
+## The delay of the weights
+
+The paper dates the weights at $t - 1$. For a fixed-basket index the effective weight $w_iP_{i,t-\ell}/P_{i,b}$
+contains the price level; with $\ell = 0$ a category hit by a positive shock in $t$ would get a larger weight in the
+same period in which its residual is positive, so the weights and the indicators would be correlated by construction.
+With $\ell \ge 1$ the weights are known before the period's prices, and the index is a weighted count of indicators
+with predetermined weights.
+
+# Testing the index
+
+## In-sample forecast regressions with overlapping outcomes
+
+The in-sample regressions (Table 1) are
+$$
+\pi^{(12)}_{t+h} = c + \beta^\top X_t + e_{t+h} .
+$$
+Consecutive outcomes overlap by $h - 1$ months, so under the null of a correct linear projection $e_{t+h}$ is at most
+an MA($h-1$). The Newey-West estimator with $L = h - 1$ Bartlett lags is
+$$
+\hat V = (X^\top X)^{-1}\Bigl\{\hat\Gamma_0 + \sum_{l=1}^{L}\Bigl(1 - \frac{l}{L+1}\Bigr)(\hat\Gamma_l +
+\hat\Gamma_l^\top)\Bigr\}(X^\top X)^{-1}, \qquad \hat\Gamma_l = \sum_{t} x_t\hat e_t\hat e_{t-l}x_{t-l}^\top,
+$$
+with no prewhitening and no small-sample factor. The Bartlett weights keep the middle matrix positive semidefinite.
+`ismi_ols()` computes it directly; it agrees with `sandwich::NeweyWest(..., prewhite = FALSE, adjust = FALSE)` to
+rounding (see the tests). All specifications in a table share one sample, so their adjusted $R^2$ can be compared.
+
+## Local projections (equations 9 and 11)
+
+The price response to an index surprise is
+$$
+100\{\log p_{t+h} - \log p_{t-1}\} = c + \beta_0^h\,m_t + \sum_{i=1}^{12}\beta^h_i m_{t-i} + \sum_{i=0}^{12}A_i^h X_{t-i}
++ e_{t+h}. \tag{9}
+$$
+By the Frisch-Waugh-Lovell theorem, $\hat\beta_0^h$ is the slope of the outcome on the residual of $m_t$ given the
+other regressors. That residual is the *surprise*: the part of the index not predicted by its own past and by the
+current and past controls. The package scales $\hat\beta_0^h$ by the standard deviation of $m_t$ on the sample (a
+one-standard-deviation increase, as in Figure 2) and uses HC1 standard errors. The response of the index to external
+shocks is
+$$
+\ISMI_{t+h} - \ISMI_{t-1} = c + \beta^h s_t + \sum_{i=1}^{12}\gamma^h_i\ISMI_{t-i} + \sum_{i=1}^{12}\delta^h_i
+z_{t-i} + e_{t+h}, \tag{11}
+$$
+with Newey-West errors using $h + 1$ lags.
+
+## Out-of-sample least squares
+
+At forecast month $u$, the model for horizon $h$ uses only the pairs $(Z_s, \pi_{s+h})$, $s = s_0, \dots, u - h$,
+whose outcomes are observed at $u$. As $u$ advances by one month, one pair enters the sample. So the cross products
+$X^\top X$ and $X^\top y$ are updated by one rank-one term, and each forecast costs one $(k+1)\times(k+1)$ solve
+instead of a refit. `ismi_oos_ols()` does this; a rank-deficient early window falls back to pivoted QR.
+
+## Ridge regression with a recursively chosen penalty (Appendix C)
+
+The ridge model forecasts the change $y_s = \pi_{s+h} - \pi_s$ with standardized predictors
+$w_{s|u} = (1, \tilde z_s^\top)^\top$, where $\tilde z_s = (z_s - \bar z)/\mathrm{sd}(z)$ on the estimation sample:
+$$
+\hat\theta_u(\lambda) = \arg\min_\theta\;\frac{1}{2N_u}\sum_{s\in E_u}(y_s - w_{s|u}^\top\theta)^2 +
+\frac{\lambda}{2}\lVert\theta\rVert_2^2, \qquad \hat\pi_{u+h|u}(\lambda) = \pi_u + w_{u|u}^\top\hat\theta_u(\lambda).
+\tag{21-22}
+$$
+
+**Proposition 8 (closed form).** Let $\tilde Z$ be the matrix of standardized predictors, $C = \tilde Z^\top\tilde Z =
+V\diag(d)V^\top$, and $\bar y$ the mean outcome. Then
+$$
+\hat\theta_0(\lambda) = \frac{\bar y}{1 + \lambda}, \qquad
+\hat\theta_{\text{slope}}(\lambda) = V\diag\Bigl(\frac{1}{d_j + N\lambda}\Bigr)V^\top\tilde Z^\top y .
+$$
+The forecast tends to the random walk $\pi_u$ as $\lambda \to \infty$.
+
+*Proof.* The first-order condition is $(W^\top W + N\lambda I)\theta = W^\top y$, with $W = [\one, \tilde Z]$. The
+standardized columns are centred, so $\one^\top\tilde Z = 0$ and $W^\top W = \diag(N, C)$ is block diagonal. The
+intercept equation is $(N + N\lambda)\theta_0 = N\bar y$. The slope equation is solved with the eigendecomposition of
+$C$. Both parts tend to zero as $\lambda \to \infty$, which leaves $\pi_u$. $\square$
+
+The intercept is penalized too, so shrinkage moves the whole forecast towards no change, that is towards the random
+walk. One eigendecomposition per forecast date serves the whole grid of 25 penalties. The raw moments $\sum z$,
+$\sum zz^\top$, $\sum y$ and $\sum zy$ are updated by one row per month, and the centred and scaled cross products
+are formed from them. `ismi_ridge_paths()` does this; the tests check it against a direct solve.
+
+The penalty is chosen at each date $t$ from the forecasts already completed:
+$$
+V_{t,h} = \{v : N_v \ge 60,\; v + h \le t\}, \qquad
+\hat\lambda_{t,h} \in \arg\min_{\lambda\in\Lambda}\frac{1}{|V_{t,h}|}\sum_{v\in V_{t,h}}\{\pi_{v+h} -
+\hat\pi_{v+h|v}(\lambda)\}^2, \tag{23-24}
+$$
+over 25 penalties and $\lambda = \infty$, with ties broken towards larger penalties. Every quantity used at $t$ is
+observed at $t$.
+
+## The Diebold-Mariano test
+
+With loss differences $d_t = e_{1,t}^2 - e_{0,t}^2$, the statistic is
+$\mathrm{DM} = \bar d/\sqrt{\hat\Omega/n}$, where
+$\hat\Omega = \hat\gamma_0 + 2\sum_{j=1}^{h-1}(1 - j/h)\hat\gamma_j$ is the Bartlett long-run variance of $d_t$ with
+$h - 1$ lags, because $h$-step errors are serially correlated up to lag $h - 1$. The statistic is compared with the
+standard normal. A negative value favours the first model. With expanding windows and nested models the normal
+approximation is conservative; the paper adds a bootstrap under the model without the index.
+
+# Computation
+
+A window costs $O\{(W - p)(p + q)^2\}$ for its cross products and $O\{(p+q)^3\}$ for the solve, so the whole panel
+costs $O\{NT(W - p)(p+q)^2\}$; BIC selection multiplies this by $p_{\max} + 1$, and an expanding window replaces
+$W$ by the average window length. The package does this in compiled code, with categories in parallel
+(`options(ismi.threads = )`), and stores the residuals so that run lengths and weighting schemes can be changed
+without refitting. The out-of-sample routines update their moments by one row per month. The speed vignette
+compares the timings.
+
+# References
+
+Diebold, F. X. and Mariano, R. S. (1995). Comparing predictive accuracy. *Journal of Business and Economic
+Statistics* 13, 253-263.
+
+Jordà, Ò. (2005). Estimation and inference of impulse responses by local projections. *American Economic Review* 95,
+161-182.
+
+Lansing, K. J. and Shapiro, A. H. (2026). Measuring inflation shock momentum. Federal Reserve Bank of San Francisco
+Working Paper 2026-10. <https://doi.org/10.24148/wp2026-10>
+
+Newey, W. K. and West, K. D. (1987). A simple, positive semi-definite, heteroskedasticity and autocorrelation
+consistent covariance matrix. *Econometrica* 55, 703-708.
+
+Sheppard, W. F. (1899). On the application of the theory of error to cases of normal distribution and normal
+correlation. *Philosophical Transactions of the Royal Society A* 192, 101-167.
+
+Slepian, D. (1962). The one-sided barrier problem for Gaussian noise. *Bell System Technical Journal* 41, 463-501.

@@ -1,0 +1,146 @@
+url: https://myaseen208.com/ismi/
+title: Inflation Shock Momentum Index
+
+template:
+  bootstrap: 5
+  bootswatch: flatly
+  math-rendering: mathjax
+  bslib:
+    base_font:
+      google: Crimson Pro
+    heading_font:
+      google: Crimson Pro
+    code_font:
+      google: JetBrains Mono
+    bg: "#ffffff"
+    fg: "#1a1a1a"
+    primary: "#1f4e9e"
+    link-color: "#1f4e9e"
+
+home:
+  sidebar:
+    structure: [links, license, citation, authors, dev]
+
+navbar:
+  structure:
+    left:  [home, reference, articles, pdf, news]
+    right: [search, github]
+  components:
+    pdf:
+      text: PDF
+      href: pdf/index.html
+
+articles:
+  - title: Getting started
+    navbar: Getting started
+    contents:
+      - ismi_01_getting_started
+      - ismi_02_theory
+  - title: Applications
+    navbar: Applications
+    contents:
+      - ismi_03_us_replication
+      - ismi_04_pakistan
+      - ismi_06_any_country
+  - title: Software
+    navbar: Software
+    contents:
+      - ismi_07_app
+      - ismi_05_speed
+
+reference:
+  # every help page must appear (Rscript tools/check-pkgdown-index.R)
+  - title: The index
+    desc: Build the Inflation Shock Momentum Index of Lansing and Shapiro (2026) and its variants.
+    contents:
+      - ismi
+      - ismi_variant
+      - ismi_by_group
+      - ismi_aggregate
+      - ismi_run_shares
+  - title: Building blocks
+    desc: The steps of the method, each usable on its own.
+    contents:
+      - ismi_inflation
+      - ismi_weights
+      - ismi_benchmarks
+      - ismi_rolling
+      - ismi_momentum
+      - ismi_weight_factor
+      - ismi_shares
+  - title: Panels of category prices
+    contents:
+      - ismi_panel
+      - ismi_read_panel
+      - ismi_panel_subset
+      - ismi_infer_hierarchy
+      - ismi_select_level
+  - title: Evaluation
+    desc: In-sample regressions, local projections and out-of-sample forecasts, as in the paper.
+    contents:
+      - ismi_evaluate
+      - ismi_interpret
+      - ismi_insample
+      - ismi_ols
+      - ismi_reg_table
+      - ismi_lp_price
+      - ismi_oos_ols
+      - ismi_ridge_paths
+      - ismi_oos_compare
+      - ismi_oos_table
+      - ismi_rmsfe
+  - title: Theory and simulation
+    contents:
+      - ismi_run_probability
+      - ismi_ar2
+      - ismi_simulate
+  - title: Predictors
+    contents:
+      - ismi_read_series
+      - ismi_fetch_fred
+      - ismi_fred
+      - ismi_align_series
+      - ismi_combine_series
+      - ismi_make_controls
+      - ismi_control_recipe
+      - ismi_splice
+  - title: United States
+    contents:
+      - ismi_us_pce
+      - ismi_us_macro
+      - ismi_us_categories
+      - ismi_us_controls
+      - ismi_us_load
+      - ismi_us_sp500
+      - ismi_bea_table
+      - ismi_bea_matrix
+  - title: Pakistan
+    contents:
+      - ismi_pk_download
+      - ismi_pk_review_urls
+      - ismi_pk_parse_review
+      - ismi_pk_panel
+      - ismi_pk_read
+      - ismi_pk_controls
+      - ismi_pk_match_items
+      - ismi_pk_simulate
+  - title: Graphics and tables for papers
+    contents:
+      - ismi_plot
+      - ismi_plot_runs
+      - theme_ismi
+      - ismi_save
+      - ismi_table
+  - title: Application
+    contents:
+      - ismi_app
+  - title: Utilities
+    contents:
+      - ismi_dates
+      - ismi_shift
+      - ismi-package
+
+footer:
+  structure:
+    left: developed_by
+    right: built_with

@@ -1,0 +1,15 @@
+pandoc: '3.10'
+pkgdown: 2.2.1
+pkgdown_sha: ~
+articles:
+  ismi_01_getting_started: ismi_01_getting_started.html
+  ismi_02_theory: ismi_02_theory.html
+  ismi_03_us_replication: ismi_03_us_replication.html
+  ismi_04_pakistan: ismi_04_pakistan.html
+  ismi_05_speed: ismi_05_speed.html
+  ismi_06_any_country: ismi_06_any_country.html
+  ismi_07_app: ismi_07_app.html
+last_built: 2026-12-19T17:44Z
+urls:
+  reference: https://myaseen208.com/ismi/reference
+  article: https://myaseen208.com/ismi/articles

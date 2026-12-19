@@ -1,0 +1,72 @@
+Package: ismi
+Type: Package
+Title: Inflation Shock Momentum Index
+Version: 0.1.0
+Date: 2026-12-19
+Authors@R:
+    person("Muhammad", "Yaseen", email = "myaseen208@gmail.com", role = c("aut", "cre", "cph"),
+           comment = c(ORCID = "0000-0002-5923-1714"))
+Description: Builds the Inflation Shock Momentum Index of Lansing and Shapiro
+    (2026) <doi:10.24148/wp2026-10> for any country from a panel of category
+    price indices and weights (expenditure shares, fixed basket weights of a
+    consumer price index, equal or custom weights), monthly or quarterly. Every
+    design choice is an option: rolling or expanding windows; autoregressive
+    benchmarks of fixed or BIC-selected order, mean, trend or user-supplied
+    forecasts (fitted in compiled code, in parallel); consecutive or k-of-m runs
+    with an optional shock-size threshold; weighting schemes and groups.
+    Evaluates the index with in-sample forecast regressions with Newey-West
+    standard errors, local projections, expanding-window least-squares and ridge
+    forecasts with a recursively chosen penalty and Diebold-Mariano tests, in one
+    call. Includes exact probabilities of runs of same-signed Gaussian AR(1)
+    shocks, generic readers for statistics-office files, hierarchy inference and
+    level selection, control-variable recipes, data tools for the United States
+    (BEA, FRED, Shiller; the US data of the paper are included) and Pakistan
+    (reading the commodity annexes of the Pakistan Bureau of Statistics monthly
+    reviews, linking CPI bases). Figures are drawn for publication and can be
+    saved as 'TikZ' code for 'LaTeX'; tables can be written with 'booktabs'
+    rules. A 'shiny' application with a guide on every page covers the whole
+    workflow.
+License: GPL-3
+URL: https://myaseen208.com/ismi/, https://github.com/myaseen208/ismi
+BugReports: https://github.com/myaseen208/ismi/issues
+Encoding: UTF-8
+LazyData: true
+LazyDataCompression: xz
+Language: en-US
+Depends: R (>= 4.2)
+Imports:
+    data.table,
+    ggplot2,
+    Rcpp,
+    stats,
+    utils
+LinkingTo: Rcpp
+Suggests:
+    bslib (>= 0.6.0),
+    curl,
+    DT,
+    jsonlite,
+    knitr,
+    mvtnorm,
+    officer,
+    patchwork,
+    pdftools,
+    pkgload,
+    quarto,
+    R.rsp,
+    ragg,
+    readxl,
+    sandwich,
+    shiny,
+    testthat (>= 3.0.0),
+    tikzDevice,
+    xml2
+VignetteBuilder:
+    quarto,
+    R.rsp
+SystemRequirements: Quarto command line tools
+        (https://github.com/quarto-dev/quarto-cli)
+Config/testthat/edition: 3
+Config/Needs/website: pkgdown
+Roxygen: list(markdown = FALSE)
+Config/roxygen2/version: 8.1.2

@@ -1,0 +1,365 @@
+---
+title: "The index for any country: panels, frequencies, options and controls"
+author: "Muhammad Yaseen"
+date: last-modified
+format:
+  html:
+    self-contained: true
+    number-sections: true
+    toc: true
+    toc-depth: 3
+    highlight-style: pygments
+    code-tools: true
+    html-math-method: mathjax
+vignette: >
+  %\VignetteIndexEntry{The index for any country}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+{{< include _ismi-macros.md >}}
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse   = TRUE
+  , comment    = " "
+  , fig.width  = 7
+  , fig.height = 4.2
+  , dev        = if (knitr::is_latex_output()) "tikz" else "svg"
+  , sanitize   = knitr::is_latex_output()
+  )
+# PDF version: figures are TikZ pictures typeset by LaTeX in the font of the document (S+ and S- in TeX), and
+# tables made with ismi_table() get booktabs rules
+if (knitr::is_latex_output()) {
+  options(
+      ismi.tex                  = TRUE
+    , tikzDefaultEngine         = "xetex"
+    , tikzSanitizeCharacters    = c("%", "&", "#")
+    , tikzReplacementCharacters = c("\\%", "\\&", "\\#")
+    , tikzMetricsDictionary     = file.path(tempdir(), "ismi-tikz-metrics")
+    )
+}
+if (requireNamespace("ismi", quietly = TRUE)) library(ismi) else
+  pkgload::load_all(export_all = FALSE, helpers = FALSE, quiet = TRUE)
+library(data.table)
+library(ggplot2)
+options(ismi.threads = 2)
+```
+
+# Overview
+
+Nothing in the index is specific to the United States. This vignette goes through the steps for another country:
+reading category indices from a statistics office's file, monthly or quarterly; choosing the categories from a
+classification; choosing the method; building the predictors; and evaluating the index.
+
+| Step | Functions |
+|---|---|
+| Read a panel | `ismi_read_panel()` (long or wide, CSV or Excel), `ismi_panel()`, `ismi_panel_subset()` |
+| Dates | `ismi_parse_month()`, `ismi_periods()`, `ismi_floor_period()`, `ismi_to_grid()` |
+| Classification | `ismi_infer_hierarchy()`, `ismi_select_level()` |
+| Method | the arguments of `ismi()`: window, benchmark, run rule, threshold, weights |
+| Predictors | `ismi_read_series()`, `ismi_fetch_fred()`, `ismi_align_series()`, `ismi_combine_series()`, `ismi_make_controls()`, `ismi_control_recipe()` |
+| Evaluation | `ismi_evaluate()`, `ismi_oos_table()`, `ismi_interpret()` |
+
+# A panel from a file
+
+## Long layout
+
+One row per item and period, with the item's weight and index. The package has a template:
+
+```{r}
+f <- system.file("templates", "panel_template.csv", package = "ismi")
+read.csv(f)
+pn <-
+  ismi_read_panel(
+      x           = f
+    , format      = "long"
+    , date        = "date"
+    , item        = "item"
+    , price       = "index"
+    , weight      = "weight"
+    , label       = "label"
+    , weight_type = "basket"
+    , freq        = "month"
+    , keep        = NULL
+    , sheet       = 1
+    , skip        = 0
+    )
+pn
+pn$items
+```
+
+## Wide layout
+
+Many offices publish items in rows and periods in columns. Here a simulated consumer price index with a fixed basket is
+written that way and read back:
+
+```{r}
+s <-
+  ismi_pk_simulate(
+      start   = "2006-01-01"
+    , end     = "2025-12-01"
+    , n_items = 40
+    , seed    = 7
+    )
+wide <- data.frame(item = s$cpi$items$id, label = s$cpi$items$label, weight = s$cpi$weights,
+                   group = s$cpi$items$group, t(round(s$cpi$prices, 2)), check.names = FALSE)
+names(wide)[-(1:4)] <- format(s$cpi$dates, "%b %Y")
+wide[1:3, 1:7]
+cpi <-
+  ismi_read_panel(
+      x           = wide
+    , format      = "wide"
+    , item        = "item"
+    , weight      = "weight"
+    , label       = "label"
+    , weight_type = "basket"
+    , freq        = "month"
+    , keep        = "group"
+    )
+cpi
+all.equal(unname(cpi$prices), unname(round(s$cpi$prices, 2)))
+```
+
+Dates such as `"Jan 2006"`, `"2006-01"`, `"2006M01"` or `"2006Q1"` are all read by `ismi_parse_month()`.
+
+# Quarterly data
+
+Some countries publish their price indices by quarter. The quarterly panel below averages the monthly indices within
+each quarter; `ismi()` then uses $m = 4$ periods per year: inflation $400\,\Delta\log P$, a ten-year window of 40
+quarters, and runs of three quarters.
+
+```{r}
+q <- ismi_floor_period(cpi$dates, "quarter")
+Pq <- apply(cpi$prices, 2, function(v) tapply(v, q, mean))
+cpi_q <-
+  ismi_panel(
+      prices      = Pq
+    , dates       = sort(unique(q))
+    , weights     = cpi$weights
+    , weight_type = "basket"
+    , items       = cpi$items
+    , freq        = "quarter"
+    )
+cpi_q
+xq <-
+  ismi(
+      prices = cpi_q
+    , k      = 3
+    )
+xm <-
+  ismi(
+      prices = cpi
+    , k      = 3
+    )
+xq
+```
+
+```{r}
+#| label: fig-quarterly
+#| fig-cap: "The index from monthly and from quarterly data, same simulated CPI."
+both <- rbind(data.table(xm$data[!is.na(ISMI)], data = "monthly, runs of 3 months"),
+              data.table(xq$data[!is.na(ISMI)], data = "quarterly, runs of 3 quarters"))
+ggplot(both, aes(date, ISMI, colour = data)) +
+  geom_hline(yintercept = 0, colour = "grey40", linewidth = 0.3) +
+  geom_line(aes(linetype = data), linewidth = 0.5) +
+  scale_colour_manual(NULL, values = unname(ismi_palette()[c("ismi", "pos")])) +
+  scale_linetype_manual(NULL, values = c("solid", "22")) +
+  labs(x = NULL, y = "ISMI") +
+  theme_ismi() +
+  theme(legend.position = "bottom")
+```
+
+# Choosing the categories
+
+A consumer price index has a classification: items, sub-groups, groups and the total. With the hierarchy as a table
+of `id` and `parent`, `ismi_select_level()` keeps one level and the items that stop above it, so the selection covers
+the basket once:
+
+```{r}
+h <- data.frame(
+    id     = 1:9
+  , parent = c(NA, 1, 1, 2, 2, 3, 3, 4, 4)
+  , label  = c("All items", "Food", "Non-food", "Cereals", "Milk", "Housing", "Transport", "Wheat", "Rice")
+  )
+ismi_select_level(
+    hierarchy   = h
+  , level       = 2
+  , transparent = NULL
+  )[, .(id, label, depth, selected)]
+```
+
+When a table is published without its indentation (as the BEA does), `ismi_infer_hierarchy()` recovers it from the
+additivity of the nominal values. The US panel keeps the inferred tree; the number of categories at each level:
+
+```{r}
+tr <- as.data.table(ismi_us_pce$hierarchy)
+sapply(2:6, function(L) sum(ismi_select_level(tr, L, "^Household consumption expenditures")$selected))
+```
+
+Categories can also be left out, for example prices set by the government. Without energy:
+
+```{r}
+energy <- grepl("gasoline|fuel|electricity|natural gas", ismi_us_pce$items$label, ignore.case = TRUE)
+ismi_us_pce$items$label[energy]
+us_ex <-
+  ismi_panel_subset(
+      panel = ismi_us_pce
+    , items = !energy
+    )
+x_all <- ismi(ismi_us_pce, start = "1969-01-01")
+x_ex <- ismi(us_ex, start = "1969-01-01")
+stats::cor(x_all$data$ISMI, x_ex$data$ISMI, use = "complete.obs")
+```
+
+# Choosing the method
+
+Every design choice is an argument of `ismi()`; the theory vignette explains each one.
+
+| Argument | Choices | Paper |
+|---|---|---|
+| `window_type`, `window`, `min_window` | rolling window of `window` periods, or expanding from `min_window` | rolling, 10 years |
+| `benchmark`, `p`, `p_max`, `expected` | AR($p$), AR with order by BIC, window mean, linear trend, your forecasts | AR(1) |
+| `rule`, `k`, `m` | $k$ consecutive residuals, or $k$ of the last $m$ | 3 consecutive |
+| `min_size` | count only residuals beyond this many standard deviations | 0 |
+| `weight_type`, `weight_lag` | expenditure, basket, equal or custom weights, dated `weight_lag` periods back | expenditure, 1 |
+| `xreg` | common regressors in every benchmark | none |
+
+On the US panel:
+
+```{r}
+opts <- list(
+    paper           = list()
+  , expanding       = list(window_type = "expanding")
+  , ar_bic          = list(benchmark = "ar_bic")
+  , trend           = list(benchmark = "trend")
+  , three_of_four   = list(rule = "k_of_m", k = 3, m = 4)
+  , size_half_sd    = list(min_size = 0.5)
+  , equal_weights   = list(weight_type = "equal")
+  )
+fits <- lapply(opts, function(o) {
+  if (identical(o$weight_type, "equal")) {
+    p <- ismi_panel(ismi_us_pce$prices, ismi_us_pce$dates, NULL, "equal", ismi_us_pce$items, "month")
+    o$weight_type <- NULL
+  } else {
+    p <- ismi_us_pce
+  }
+  do.call(ismi, c(list(prices = p, start = "1970-01-01"), o))
+})
+V <- sapply(fits, function(f) f$data$ISMI)
+data.table(
+    option              = names(fits)
+  , sd                  = apply(V, 2, stats::sd, na.rm = TRUE)
+  , correlation_w_paper = stats::cor(V, use = "complete.obs")[, "paper"]
+  , latest              = V[nrow(V), ]
+  )
+```
+
+Autoregressive benchmarks of different orders give similar indices, and so do equal weights. The expanding window
+and the trend benchmark change the index markedly: both adapt slowly to the swings of trend inflation since 1970,
+so their residuals stay of one sign for long stretches. A size threshold makes the index sparser and less volatile;
+the $k$-of-$m$ rule makes runs more common and the index more volatile.
+
+## Your own forecasts as the benchmark
+
+With forecasts made at $t - 1$ (from a survey, a model or a central bank), a shock is the forecast error. The naive
+forecast "inflation stays where it was" makes a run three accelerations in a row:
+
+```{r}
+pi <- ismi_inflation(ismi_us_pce$prices)
+naive <- rbind(NA, pi[-nrow(pi), ])
+x_user <-
+  ismi(
+      prices    = ismi_us_pce
+    , benchmark = "user"
+    , expected  = naive
+    , start     = "1970-01-01"
+    )
+x_user
+```
+
+# Building the predictors
+
+Predictors come as downloads at different frequencies. `ismi_read_series()` reads a file with a date column,
+`ismi_align_series()` puts series on the grid (period average, end of period or sum), `ismi_combine_series()` joins two
+sources of one series, and `ismi_make_controls()` evaluates a *recipe*: a list of formulas over the raw series with
+helpers for year-over-year changes, annualized changes and lags. A simulated example with a CPI, a daily policy rate
+and a monthly exchange rate:
+
+```{r}
+set.seed(3)
+days <- seq(as.Date("2015-01-01"), as.Date("2019-12-31"), by = "day")
+rate_daily <- data.frame(date = days, policy_rate = 6 + cumsum(stats::rbinom(length(days), 1, 0.003)) * 0.5)
+months <- ismi_months("2015-01-01", "2019-12-01")
+cpi_m <- data.frame(date = months, cpi = 100 * exp(cumsum(stats::rnorm(60, 0.006, 0.004))))
+fx <- data.frame(date = format(months, "%YM%m"), pkr_usd = 100 * exp(cumsum(stats::rnorm(60, 0.005, 0.01))))
+fx <-
+  ismi_read_series(
+      x      = fx
+    , date   = "date"
+    , values = "pkr_usd"
+    )
+raw <-
+  ismi_align_series(
+      cpi_m
+    , rate_daily
+    , fx
+    , grid = months
+    , freq = "month"
+    , agg  = c(policy_rate = "last")
+    )
+recipe <- ismi_control_recipe("generic")
+recipe$real_rate <- ~ policy_rate - yoy(cpi)
+recipe$depreciation <- ~ yoy(pkr_usd)
+ctl <-
+  ismi_make_controls(
+      raw      = raw
+    , recipe   = recipe
+    , freq     = "month"
+    , keep_raw = FALSE
+    )
+ctl[13:16]
+```
+
+The recipes `ismi_control_recipe("us")` and `ismi_control_recipe("pk")` hold the controls of the paper and their
+Pakistan analogues; entries whose raw series are missing are skipped with a message.
+
+# Evaluating the index
+
+`ismi_evaluate()` scales its defaults with the frequency: for quarterly data the in-sample horizons are 4, 8 and 12
+quarters, local projections run to 20 quarters with 4 lags, and the out-of-sample windows are counted in quarters.
+
+```{r}
+ctrl_q <- s$controls[, .(date = ismi_floor_period(date, "quarter"), cpi, real_rate, pkr_dep)]
+ctrl_q <- ctrl_q[, lapply(.SD, mean, na.rm = TRUE), by = date]
+evq <-
+  ismi_evaluate(
+      x            = xq
+    , data         = ctrl_q
+    , price        = "cpi"
+    , controls     = c("real_rate", "pkr_dep")
+    , target       = "infl_yoy"
+    , oos_controls = "real_rate"
+    , horizons     = NULL
+    , lp_horizons  = 0:12
+    , lp_lags      = NULL
+    , oos_horizons = 4
+    , oos_lags     = 0
+    , oos_init     = 24
+    , oos_start    = NULL
+    , ridge_n_val  = 12
+    , parts        = c("insample", "lp", "ols")
+    , start        = NULL
+    , end          = NULL
+    )
+ismi_interpret(
+    x = evq
+  )
+```
+
+The simulated data have no economic content; the point is that the same calls run on monthly or quarterly data from
+any statistics office.

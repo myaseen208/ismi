@@ -1,0 +1,393 @@
+---
+title: "The index for Pakistan"
+author: "Muhammad Yaseen"
+date: last-modified
+format:
+  html:
+    self-contained: true
+    number-sections: true
+    toc: true
+    toc-depth: 3
+    highlight-style: pygments
+    code-tools: true
+    html-math-method: mathjax
+vignette: >
+  %\VignetteIndexEntry{The index for Pakistan}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+{{< include _ismi-macros.md >}}
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+    collapse   = TRUE
+  , comment    = " "
+  , fig.width  = 7
+  , fig.height = 4.2
+  , dev        = if (knitr::is_latex_output()) "tikz" else "svg"
+  , sanitize   = knitr::is_latex_output()
+  )
+# PDF version: figures are TikZ pictures typeset by LaTeX in the font of the document (S+ and S- in TeX), and
+# tables made with ismi_table() get booktabs rules
+if (knitr::is_latex_output()) {
+  options(
+      ismi.tex                  = TRUE
+    , tikzDefaultEngine         = "xetex"
+    , tikzSanitizeCharacters    = c("%", "&", "#")
+    , tikzReplacementCharacters = c("\\%", "\\&", "\\#")
+    , tikzMetricsDictionary     = file.path(tempdir(), "ismi-tikz-metrics")
+    )
+}
+if (requireNamespace("ismi", quietly = TRUE)) library(ismi) else
+  pkgload::load_all(export_all = FALSE, helpers = FALSE, quiet = TRUE)
+library(data.table)
+library(ggplot2)
+options(ismi.threads = 2)
+```
+
+# What changes for Pakistan
+
+The index needs prices of many categories and their weights. For Pakistan the source is the Pakistan Bureau of
+Statistics (PBS). Every month the PBS publishes a *Monthly Review on Price Indices*, whose annexes give the consumer
+price index of each commodity with its basket weight: Annexure A for the urban CPI (94 commodities) and Annexure B
+for the rural CPI (89), base 2015-16 = 100. Four things differ from the US data.
+
+1. **Fixed basket weights.** The CPI is a Laspeyres index with weights from the 2015-16 Household Integrated Economic
+   Survey. By Proposition 7 of the theory vignette, the weight of commodity $i$ in month $t$ is its basket weight
+   times its price relative to the base, $s_{i,t-1} \propto w_i P_{i,t-1}/P_{i,b}$, which is what
+   `ismi(weight_type = "basket")` uses.
+2. **A short history on one base.** The 2015-16 base starts in July 2016. A 10-year window then gives the first index
+   in 2026. Two remedies: link the commodities of the 2007-08 base (`ismi_pk_match_items()`, `ismi_splice()`), which
+   takes the panel back to July 2008, or use a shorter rolling window (five years) or an expanding window.
+3. **Monthly reviews instead of an API.** The PBS publishes PDF or Word files whose addresses have changed over the
+   years. `ismi_pk_download()` tries the known patterns, `ismi_pk_parse_review()` extracts the commodity rows, and
+   `ismi_pk_panel()` assembles the months. Each review prints the current month, the previous month and the month a
+   year earlier, so every month is read up to three times; the panel reports any disagreement as a check.
+4. **Different predictors.** The controls are the analogues of the paper's: the State Bank of Pakistan (SBP) policy
+   rate minus inflation, the term spread, the rupee depreciation, the KSE-100 return, large-scale manufacturing
+   growth, oil prices, money and remittances (`ismi_pk_controls()`, which applies `ismi_control_recipe("pk")`).
+
+# Getting the data
+
+The code below downloads and reads the reviews. It runs on any computer that can reach the PBS site.
+
+```{r, eval = FALSE}
+months <- ismi_months("2016-07-01", "2026-11-01")
+got <-
+  ismi_pk_download(
+      months   = months
+    , dest_dir = "pbs_reviews"
+    , urls     = NULL
+    , quiet    = FALSE
+    )
+got[is.na(file)]
+parsed <- rbindlist(lapply(which(!is.na(got$file)), function(i)
+  ismi_pk_parse_review(
+      file  = got$file[i]
+    , month = got$month[i]
+    , areas = c("urban", "rural")
+    )))
+pk <-
+  ismi_pk_panel(
+      parsed = parsed
+    , area   = c("urban", "rural")[1]
+    , prefer = c("current", "latest")[1]
+    )
+pk
+pk$check[max_rel_diff > 0.001]
+data.table::fwrite(as.data.frame(pk), "pk_cpi.csv")
+```
+
+Months that no address finds (`got[is.na(file)]`) can be downloaded by hand into the same folder, with the name
+`pbs_review_YYYY_MM.pdf` (or `.docx`). A file of commodity indices in long form (`date`, `code`, `item`, `weight`,
+`index`) is read with `ismi_pk_read()`, and files in other layouts (items in rows and months in columns, as the PBS
+often sends them) with `ismi_read_panel(format = "wide")`; a template is in
+`system.file("templates", "pk_cpi_template.csv", package = "ismi")`.
+
+For the 2007-08 base, match the commodities by name, check the proposal by hand, and link each old series to the new
+one over the months both cover:
+
+```{r, eval = FALSE}
+map <-
+  ismi_pk_match_items(
+      old      = pk_old
+    , new      = pk
+    , max_dist = 0.25
+    )
+```
+
+The predictors go in one monthly file with the columns of
+`system.file("templates", "pk_controls_template.csv", package = "ismi")`:
+
+```{r}
+ismi_pk_controls(
+    file = system.file("templates", "pk_controls_template.csv", package = "ismi")
+  )[, .(date, cpi, policy_rate, pkr_usd, kse100)]
+```
+
+The template holds a few illustrative rows only; fill it from the SBP and PBS releases.
+
+# The data used here
+
+```{r}
+pk_dir <- Sys.getenv("ISMI_PK_DIR")
+real <- nzchar(pk_dir) && file.exists(file.path(pk_dir, "pk_cpi.csv")) &&
+  file.exists(file.path(pk_dir, "pk_controls.csv"))
+if (real) {
+  pk <-
+    ismi_pk_read(
+        file  = file.path(pk_dir, "pk_cpi.csv")
+      , sheet = 1
+      , area  = "urban"
+      )
+  ctrl <-
+    ismi_pk_controls(
+        file = file.path(pk_dir, "pk_controls.csv")
+      )
+} else {
+  s <-
+    ismi_pk_simulate(
+        start   = "2008-07-01"
+      , end     = "2026-11-01"
+      , n_items = 94
+      , seed    = 42
+      )
+  pk <- s$cpi
+  ctrl <- s$controls
+}
+pk
+```
+
+::: {.callout-important}
+Unless the environment variable `ISMI_PK_DIR` points to a folder with `pk_cpi.csv` (commodity indices in long form,
+as written by `ismi_pk_panel()` and `fwrite()`) and `pk_controls.csv`, this vignette uses `ismi_pk_simulate()`, a
+stand-in with the shape of the PBS urban CPI linked back to July 2008: 94 commodities with basket weights and the
+same predictors. Its numbers say nothing about Pakistan; they show what the analysis produces. To run it on the real
+data, set `Sys.setenv(ISMI_PK_DIR = "folder")` and render again.
+:::
+
+# The index
+
+With fixed basket weights (taken from the panel) and a 10-year window on the linked panel:
+
+```{r}
+x <-
+  ismi(
+      prices      = pk
+    , window      = 120
+    , window_type = "rolling"
+    , benchmark   = "ar"
+    , p           = 1
+    , rule        = "consecutive"
+    , k           = 3
+    , min_size    = 0
+    , weight_lag  = 1
+    , start       = NULL
+    , threads     = 2
+    )
+x
+ismi_interpret(
+    x = x
+  )
+```
+
+On the 2015-16 base alone there are two choices. A five-year rolling window gives an index from mid-2021, noisier
+because each benchmark rests on 59 months; an expanding window starting from three years of data gives one from
+mid-2019, with a benchmark that adapts slowly to changes in trend inflation (see the theory vignette).
+
+```{r}
+base16 <- pk$dates >= as.Date("2016-07-01")
+pk16 <-
+  ismi_panel(
+      prices      = pk$prices[base16, ]
+    , dates       = pk$dates[base16]
+    , weights     = pk$weights
+    , weight_type = "basket"
+    , items       = pk$items
+    , freq        = "month"
+    )
+x60 <-
+  ismi(
+      prices = pk16
+    , window = 60
+    )
+xexp <-
+  ismi(
+      prices      = pk16
+    , window_type = "expanding"
+    , min_window  = 36
+    )
+cmp <- merge(merge(x$data[, .(date, linked_10y = ISMI)], x60$data[, .(date, base16_5y = ISMI)], by = "date"),
+             xexp$data[, .(date, base16_expanding = ISMI)], by = "date")
+round(stats::cor(cmp[, -1], use = "complete.obs"), 2)
+```
+
+```{r}
+#| label: fig-pk-index
+#| fig-cap: "ISMI (10-year window) and 12-month CPI inflation (top); momentum shares (bottom)."
+#| fig-height: 7
+ismi_plot(
+    x         = x
+  , inflation = ctrl[, .(date, pi12)]
+  , panel     = c("index", "components", "both")[3]
+  )
+```
+
+The effective weights drift with relative prices; the largest drifts over the sample:
+
+```{r}
+w <- x$w_lag
+last <- nrow(w)
+drift <- data.table(code = pk$items$code, item = pk$items$label, basket = pk$weights / sum(pk$weights),
+                    latest = w[last, ])
+drift[order(-abs(latest - basket))][1:6]
+```
+
+## Runs and groups
+
+```{r}
+ismi_run_shares(
+    x    = x
+  , kmax = 5
+  )
+```
+
+The PBS groups commodities into food and non-food. With the real data, form the groups from the commodity codes of
+the annex (food items come first in Annexure A); the stand-in has groups by construction:
+
+```{r}
+grp <- if (real) ifelse(pk$items$code <= 50, "Food", "Non-food") else pk$items$group
+g <-
+  ismi_by_group(
+      x      = x
+    , groups = grp
+    , k      = 3
+    )
+tapply(g$ISMI, g$group, stats::sd, na.rm = TRUE)
+```
+
+The food cut-off of 50 is a placeholder; check it against the annex before use.
+
+# Does Pakistan's index predict inflation?
+
+`ismi_evaluate()` runs the tests of the paper with settings for a short history: horizons of six and twelve months,
+local projections to two years with six lags (each control enters with seven terms, which keeps the regressors well
+below the number of months), and out-of-sample forecasts from an initial window of three years with 24 validation
+forecasts for ridge.
+
+```{r}
+pk_ctrl <- intersect(c("pi3", "real_rate", "pkr_dep", "kse_ret", "lsm_growth", "oil_growth", "m2_growth"),
+                     names(ctrl))
+pk_ctrl
+ev <-
+  ismi_evaluate(
+      x            = x
+    , data         = ctrl
+    , price        = "cpi"
+    , controls     = pk_ctrl
+    , target       = "pi12"
+    , oos_controls = pk_ctrl
+    , horizons     = c(6, 12)
+    , lp_horizons  = 0:24
+    , lp_lags      = 6
+    , oos_horizons = c(6, 12)
+    , oos_lags     = 0
+    , oos_init     = 36
+    , oos_start    = NULL
+    , ridge_n_val  = 24
+    , parts        = c("insample", "lp", "ols", "ridge")
+    , start        = NULL
+    , end          = NULL
+    )
+ismi_interpret(
+    x = ev
+  )
+ismi_table(
+    x         = ev
+  , component = "insample"
+  )
+```
+
+With about eight years of index the standard errors are wide: Newey-West errors with $h - 1$ lags on 90 to 100
+observations are imprecise, so read the stars with care.
+
+```{r}
+#| label: fig-pk-lp
+#| fig-cap: "Response of the CPI (percent) to a one-standard-deviation surprise in the index and in its two shares."
+#| fig-width: 9
+#| fig-height: 3.6
+ismi_plot_irf(
+    irf   = ev$lp
+  , ylab  = "Percent"
+  , xlab  = "Months after the surprise"
+  , level = 0.90
+  )
+```
+
+```{r}
+ismi_table(
+    x         = ev
+  , component = "ols"
+  )
+ismi_table(
+    x         = ev
+  , component = "ridge_rw"
+  )
+```
+
+The out-of-sample comparisons rest on few forecasts; they become informative as the history grows.
+
+# Monetary tightening
+
+Figure 3a of the paper asks how the index responds to attempted disinflations. For Pakistan the analogue is the
+start of a monetary tightening by the SBP. The dates below are placeholders, not a dating of SBP policy; replace them
+with the months your reading of the Monetary Policy Statements identifies.
+
+```{r}
+#| label: fig-pk-shock
+#| fig-cap: "Response of ISMI (percentage points) to the start of a tightening (placeholder dates)."
+episodes <- as.Date(c("2019-01-01", "2022-04-01"))
+D <- merge(ctrl, x$data, by = "date")
+D[, ISMI_pp := 100 * ISMI]
+irf_mp <-
+  ismi_lp_shock(
+      data     = D
+    , y        = "ISMI_pp"
+    , shock    = as.numeric(D$date %in% episodes)
+    , controls = character(0)
+    , horizons = 0:18
+    , L        = 6
+    , start    = NULL
+    , end      = NULL
+    )
+ismi_plot_irf(
+    irf   = irf_mp
+  , ylab  = "ISMI (percentage points)"
+  , xlab  = "Months after the start"
+  , level = 0.90
+  )
+```
+
+With two or three episodes the response is the average of a handful of paths, and its bands are wide.
+
+# Notes for the Pakistan analysis
+
+- **Urban and rural.** Repeat with `area = "rural"`; the rural basket gives food a larger weight.
+- **Administered prices.** Electricity, gas and motor fuel prices are set or revised by the government and OGRA, so
+  their residuals come in steps, not runs. Dropping them, or giving them their own group, separates policy-driven
+  momentum from market momentum.
+- **Seasonality.** Perishable food prices in Pakistan are strongly seasonal (Ramadan, harvests). The rolling AR(1)
+  does not remove a seasonal pattern; pass month dummies through `xreg` (a $T\times q$ matrix used in every
+  benchmark), or use seasonally adjusted indices.
+- **Base changes.** Each commodity is linked separately, so a commodity missing from either base is dropped or
+  enters only from 2016; check the number of commodities per month after splicing.
+
+# Reference
+
+Lansing, K. J. and Shapiro, A. H. (2026). Measuring inflation shock momentum. Federal Reserve Bank of San Francisco
+Working Paper 2026-10. <https://doi.org/10.24148/wp2026-10>
