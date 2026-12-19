@@ -38,7 +38,12 @@ Formulas that use a series missing from \code{raw} are skipped with a message, s
 series are available.
 }
 \examples{
-raw <- data.frame(date = ismi_months("2000-01-01", "2003-12-01"), CPI = 100 * 1.003^(0:47), RATE = 5)
+raw <-
+  data.frame(
+      date = ismi_months("2000-01-01", "2003-12-01")
+    , CPI  = 100 * 1.003^(0:47)
+    , RATE = 5
+    )
 ismi_make_controls(
     raw      = raw
   , recipe   = list(infl = ~ yoy(CPI), real_rate = ~ RATE - yoy(CPI))

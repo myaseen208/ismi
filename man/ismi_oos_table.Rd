@@ -25,8 +25,19 @@ Arranges the results of \code{\link{ismi_oos_compare}} as in Tables 2 and 3 of t
 order in the rows, horizons in the columns, with \code{**} for p < 0.05 and \code{*} for p < 0.10.
 }
 \examples{
-oos <- data.frame(method = "ols", n_init = 120, lags = 0, h = c(12, 24), first = as.Date(NA), n = 100,
-                  stat = c(0.95, 0.9), p = c(0.2, 0.04), stat_rw = NA, p_rw = NA)
+oos <-
+  data.frame(
+      method  = "ols"
+    , n_init  = 120
+    , lags    = 0
+    , h       = c(12, 24)
+    , first   = as.Date(NA)
+    , n       = 100
+    , stat    = c(0.95, 0.9)
+    , p       = c(0.2, 0.04)
+    , stat_rw = NA
+    , p_rw    = NA
+    )
 ismi_oos_table(
     oos    = oos
   , method = c("ols", "ridge")[1]

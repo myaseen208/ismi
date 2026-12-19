@@ -130,8 +130,19 @@ ismi_oos_compare <- function(data, target = "pi12", base_vars, add_var = "ISMI",
 #' @param what for ridge: \code{"vs_without"} (Panel A) or \code{"vs_rw"} (Panel B, against the random walk).
 #' @return A \code{data.table}.
 #' @examples
-#' oos <- data.frame(method = "ols", n_init = 120, lags = 0, h = c(12, 24), first = as.Date(NA), n = 100,
-#'                   stat = c(0.95, 0.9), p = c(0.2, 0.04), stat_rw = NA, p_rw = NA)
+#' oos <-
+#'   data.frame(
+#'       method  = "ols"
+#'     , n_init  = 120
+#'     , lags    = 0
+#'     , h       = c(12, 24)
+#'     , first   = as.Date(NA)
+#'     , n       = 100
+#'     , stat    = c(0.95, 0.9)
+#'     , p       = c(0.2, 0.04)
+#'     , stat_rw = NA
+#'     , p_rw    = NA
+#'     )
 #' ismi_oos_table(
 #'     oos    = oos
 #'   , method = c("ols", "ridge")[1]

@@ -209,7 +209,7 @@
 <span id="cb1-38"><a href="#cb1-38" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">lm_seconds =</span> t_lm, <span class="at">package_seconds =</span> t_cpp,</span>
 <span id="cb1-39"><a href="#cb1-39" aria-hidden="true" tabindex="-1"></a>  <span class="at">max_abs_difference =</span> <span class="fu">max</span>(<span class="fu">abs</span>(a[t_idx, , ] <span class="sc">-</span> r<span class="sc">$</span>tail[t_idx, , ])))</span>
 <span id="cb1-40"><a href="#cb1-40" aria-hidden="true" tabindex="-1"></a>          lm_seconds    package_seconds max_abs_difference </span>
-<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="fl">1.865000e+00</span>       <span class="fl">6.000000e-03</span>       <span class="fl">1.509903e-14</span></span></code></pre></div>
+<span id="cb1-41"><a href="#cb1-41" aria-hidden="true" tabindex="-1"></a>        <span class="fl">1.766000e+00</span>       <span class="fl">5.000000e-03</span>       <span class="fl">1.509903e-14</span></span></code></pre></div>
 </div>
 <p>The residuals agree to rounding error.</p>
 </section><section class="section level2" data-number="3"><h2 data-number="3" id="at-the-scale-of-the-paper">
@@ -223,7 +223,7 @@
 <span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>    , <span class="at">start  =</span> <span class="st">"1969-01-01"</span></span>
 <span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    ))</span>
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>     user  system elapsed </span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.181</span>   <span class="fl">0.010</span>   <span class="fl">0.129</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.154</span>   <span class="fl">0.010</span>   <span class="fl">0.116</span></span>
 <span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">system.time</span>(</span>
 <span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ismi</span>(</span>
 <span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      <span class="at">prices    =</span> ismi_us_pce</span>
@@ -232,7 +232,7 @@
 <span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>    , <span class="at">start     =</span> <span class="st">"1969-01-01"</span></span>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>    ))</span>
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>     user  system elapsed </span>
-<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="fl">1.083</span>   <span class="fl">0.027</span>   <span class="fl">0.806</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>    <span class="fl">1.006</span>   <span class="fl">0.033</span>   <span class="fl">0.761</span></span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="fu">system.time</span>(</span>
 <span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ismi</span>(</span>
 <span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>      <span class="at">prices      =</span> ismi_us_pce</span>
@@ -240,10 +240,10 @@
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    , <span class="at">start       =</span> <span class="st">"1969-01-01"</span></span>
 <span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>    ))</span>
 <span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>     user  system elapsed </span>
-<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.345</span>   <span class="fl">0.000</span>   <span class="fl">0.180</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.345</span>   <span class="fl">0.000</span>   <span class="fl">0.179</span></span>
 <span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="fu">system.time</span>(<span class="cf">for</span> (k <span class="cf">in</span> <span class="dv">2</span><span class="sc">:</span><span class="dv">5</span>) <span class="fu">ismi_variant</span>(xb, <span class="at">k =</span> k))</span>
 <span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a>     user  system elapsed </span>
-<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>     <span class="fl">0.03</span>    <span class="fl">0.00</span>    <span class="fl">0.03</span></span></code></pre></div>
+<span id="cb2-27"><a href="#cb2-27" aria-hidden="true" tabindex="-1"></a>    <span class="fl">0.029</span>   <span class="fl">0.000</span>   <span class="fl">0.029</span></span></code></pre></div>
 </div>
 <p>For comparison, a direct implementation in R (one <code><a href="https://rdrr.io/r/stats/lmfit.html" class="external-link">.lm.fit()</a></code> per category and window, the residuals and window statistics in R loops) took the following on the machine used to build this vignette, with the same results (the index identical; residuals, persistence and standard deviations within <span class="math inline">\(10^{-13}\)</span>; out-of-sample forecasts within <span class="math inline">\(10^{-6}\)</span> of each other):</p>
 <table class="table caption-top">

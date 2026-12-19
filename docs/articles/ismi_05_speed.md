@@ -68,7 +68,7 @@ t_cpp <- system.time(r <-
 c(lm_seconds = t_lm, package_seconds = t_cpp,
   max_abs_difference = max(abs(a[t_idx, , ] - r$tail[t_idx, , ])))
           lm_seconds    package_seconds max_abs_difference 
-        1.865000e+00       6.000000e-03       1.509903e-14
+        1.766000e+00       5.000000e-03       1.509903e-14
 ```
 
 The residuals agree to rounding error.
@@ -84,7 +84,7 @@ system.time(xb <-
     , start  = "1969-01-01"
     ))
      user  system elapsed 
-    0.181   0.010   0.129
+    0.154   0.010   0.116
 system.time(
   ismi(
       prices    = ismi_us_pce
@@ -93,7 +93,7 @@ system.time(
     , start     = "1969-01-01"
     ))
      user  system elapsed 
-    1.083   0.027   0.806
+    1.006   0.033   0.761
 system.time(
   ismi(
       prices      = ismi_us_pce
@@ -101,10 +101,10 @@ system.time(
     , start       = "1969-01-01"
     ))
      user  system elapsed 
-    0.345   0.000   0.180
+    0.345   0.000   0.179
 system.time(for (k in 2:5) ismi_variant(xb, k = k))
      user  system elapsed 
-     0.03    0.00    0.03
+    0.029   0.000   0.029
 ```
 
 For comparison, a direct implementation in R (one

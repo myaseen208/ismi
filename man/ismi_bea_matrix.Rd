@@ -18,8 +18,13 @@ List with \code{M} (lines x months), \code{lines}, \code{desc}.
 Long BEA table to a lines x months matrix
 }
 \examples{
-d <- data.table::data.table(line = c(1L, 1L, 2L), desc = c("PCE", "PCE", "Goods"),
-                            date = as.Date(c("2024-01-01", "2024-02-01", "2024-01-01")), value = c(10, 11, 4))
+d <-
+  data.table::data.table(
+      line  = c(1L, 1L, 2L)
+    , desc  = c("PCE", "PCE", "Goods")
+    , date  = as.Date(c("2024-01-01", "2024-02-01", "2024-01-01"))
+    , value = c(10, 11, 4)
+    )
 ismi_bea_matrix(
     d    = d
   , grid = ismi_months("2024-01-01", n = 2)

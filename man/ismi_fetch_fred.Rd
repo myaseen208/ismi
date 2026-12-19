@@ -22,9 +22,12 @@ put them on a grid with \code{\link{ismi_align_series}}.
 \donttest{
 if (curl::has_internet()) {
   f <-
-    ismi_fetch_fred(
-        ids       = c("PCEPI", "UNRATE")
-      , cache_dir = tempdir()
+    tryCatch(
+        ismi_fetch_fred(
+            ids       = c("PCEPI", "UNRATE")
+          , cache_dir = tempdir()
+          )
+      , error = function(e) message(conditionMessage(e))
       )
 }
 }

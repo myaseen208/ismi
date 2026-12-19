@@ -58,8 +58,13 @@ ismi_bea_table <- function(table, key = Sys.getenv("BEA_API_KEY"), years, cache_
 #' @param grid Monthly \code{Date} vector; months outside it are dropped.
 #' @return List with \code{M} (lines x months), \code{lines}, \code{desc}.
 #' @examples
-#' d <- data.table::data.table(line = c(1L, 1L, 2L), desc = c("PCE", "PCE", "Goods"),
-#'                             date = as.Date(c("2024-01-01", "2024-02-01", "2024-01-01")), value = c(10, 11, 4))
+#' d <-
+#'   data.table::data.table(
+#'       line  = c(1L, 1L, 2L)
+#'     , desc  = c("PCE", "PCE", "Goods")
+#'     , date  = as.Date(c("2024-01-01", "2024-02-01", "2024-01-01"))
+#'     , value = c(10, 11, 4)
+#'     )
 #' ismi_bea_matrix(
 #'     d    = d
 #'   , grid = ismi_months("2024-01-01", n = 2)

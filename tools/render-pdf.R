@@ -8,7 +8,8 @@
 #   vignettes/ismi_XX_name-pdf.pdf        the PDF (shipped in the package)
 #   vignettes/ismi_XX_name-pdf.pdf.asis   its index entry for R.rsp ("<title> (PDF)")
 #   pkgdown/assets/pdf/ismi_XX_name.pdf   the copy on the website, with pkgdown/assets/pdf/index.html
-# Needs: quarto on the PATH, a LaTeX installation with xelatex, and the package installed (the vignettes load it).
+# Needs: quarto on the PATH, a LaTeX installation with xelatex, ghostscript and qpdf (to compact the PDFs), and the
+# package installed (the vignettes load it).
 args <- commandArgs(trailingOnly = TRUE)
 quarto <- Sys.which("quarto")
 if (!nzchar(quarto)) stop("quarto not found on the PATH")
@@ -41,6 +42,8 @@ for (i in seq_along(qmd)) {
   pdf <- sub("\\.qmd$", ".pdf", tmp)
   ok <- st == 0L && file.exists(pdf)
   if (ok) {
+    # R CMD check --as-cran warns when gs and qpdf can shrink a shipped PDF a lot (screenshots), so do it here
+    tools::compactPDF(pdf, gs_quality = "ebook")
     file.copy(pdf, file.path("vignettes", paste0(name, "-pdf.pdf")), overwrite = TRUE)
     file.copy(pdf, file.path(site, paste0(name, ".pdf")), overwrite = TRUE)
     writeLines(c(sprintf("%%\\VignetteIndexEntry{%s (PDF)}", ttl), "%\\VignetteEngine{R.rsp::asis}",

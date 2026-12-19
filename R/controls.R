@@ -10,9 +10,12 @@
 #' \donttest{
 #' if (curl::has_internet()) {
 #'   f <-
-#'     ismi_fetch_fred(
-#'         ids       = c("PCEPI", "UNRATE")
-#'       , cache_dir = tempdir()
+#'     tryCatch(
+#'         ismi_fetch_fred(
+#'             ids       = c("PCEPI", "UNRATE")
+#'           , cache_dir = tempdir()
+#'           )
+#'       , error = function(e) message(conditionMessage(e))
 #'       )
 #' }
 #' }
@@ -149,7 +152,12 @@ ismi_combine_series <- function(primary, fallback, name = "series") {
 #' @param keep_raw also return the raw series.
 #' @return A \code{data.table}: \code{date} and one column per recipe entry.
 #' @examples
-#' raw <- data.frame(date = ismi_months("2000-01-01", "2003-12-01"), CPI = 100 * 1.003^(0:47), RATE = 5)
+#' raw <-
+#'   data.frame(
+#'       date = ismi_months("2000-01-01", "2003-12-01")
+#'     , CPI  = 100 * 1.003^(0:47)
+#'     , RATE = 5
+#'     )
 #' ismi_make_controls(
 #'     raw      = raw
 #'   , recipe   = list(infl = ~ yoy(CPI), real_rate = ~ RATE - yoy(CPI))

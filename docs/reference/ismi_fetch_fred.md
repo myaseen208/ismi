@@ -32,12 +32,14 @@ A `data.table`: `date` and one column per series.
 # \donttest{
 if (curl::has_internet()) {
   f <-
-    ismi_fetch_fred(
-        ids       = c("PCEPI", "UNRATE")
-      , cache_dir = tempdir()
+    tryCatch(
+        ismi_fetch_fred(
+            ids       = c("PCEPI", "UNRATE")
+          , cache_dir = tempdir()
+          )
+      , error = function(e) message(conditionMessage(e))
       )
 }
-#> Warning: cannot open URL 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI': HTTP status was '403 Forbidden'
-#> Error in utils::download.file(sprintf("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s",     id), f, quiet = TRUE, mode = "wb"): cannot open URL 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI'
+#> ismi_fred(): could not download the FRED series PCEPI (URL 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI': status was 'Stream error in the HTTP/2 framing layer'). Check the internet connection, or download https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI by hand and pass its folder as cache_dir.
 # }
 ```

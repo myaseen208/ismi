@@ -11,10 +11,13 @@
 #' \donttest{
 #' if (curl::has_internet()) {
 #'   pce <-
-#'     ismi_fred(
-#'         id        = "PCEPI"
-#'       , cache_dir = tempdir()
-#'       , refresh   = FALSE
+#'     tryCatch(
+#'         ismi_fred(
+#'             id        = "PCEPI"
+#'           , cache_dir = tempdir()
+#'           , refresh   = FALSE
+#'           )
+#'       , error = function(e) message(conditionMessage(e))
 #'       )
 #' }
 #' }
@@ -22,7 +25,18 @@
 ismi_fred <- function(id, cache_dir = tempdir(), refresh = FALSE) {
   f <- file.path(cache_dir, paste0("fred_", id, ".csv"))
   if (refresh || !file.exists(f)) {
-    utils::download.file(sprintf("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s", id), f, quiet = TRUE, mode = "wb")
+    url <- sprintf("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s", id)
+    # FRED refuses some downloads that carry R's default user agent (HTTP 403); a browser-like one is accepted
+    ok <- tryCatch({
+      utils::download.file(url, f, quiet = TRUE, mode = "wb", method = "libcurl",
+                           headers = c(`User-Agent` = "Mozilla/5.0 (compatible; R package ismi)"))
+      TRUE
+    }, error = function(e) conditionMessage(e), warning = function(w) conditionMessage(w))
+    if (!isTRUE(ok)) {
+      if (file.exists(f)) unlink(f)
+      .ismi_stop("ismi_fred", "could not download the FRED series ", id, " (", ok, "). Check the internet ",
+                 "connection, or download ", url, " by hand and pass its folder as cache_dir.")
+    }
   }
   d <- data.table::fread(f, na.strings = c(".", ""))
   data.table::data.table(date = as.Date(d[[1L]]), value = as.numeric(d[[2L]]))
@@ -98,10 +112,13 @@ ismi_us_sp500 <- function(shiller_file, grid, cache_dir = tempdir()) {
 #' \donttest{
 #' if (curl::has_internet()) {
 #'   ctrl <-
-#'     ismi_us_controls(
-#'         grid         = ismi_months("2015-01-01", "2024-12-01")
-#'       , shiller_file = NULL
-#'       , cache_dir    = tempdir()
+#'     tryCatch(
+#'         ismi_us_controls(
+#'             grid         = ismi_months("2015-01-01", "2024-12-01")
+#'           , shiller_file = NULL
+#'           , cache_dir    = tempdir()
+#'           )
+#'       , error = function(e) message(conditionMessage(e))
 #'       )
 #' }
 #' }

@@ -25,3 +25,5 @@
 ^Rplots\.pdf$
 ^data-raw$
 ^deploy-site\.sh$
+^vignettes/.*\.tex$
+^vignettes/.*\.log$

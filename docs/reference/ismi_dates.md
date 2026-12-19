@@ -105,7 +105,10 @@ ismi_parse_month(
   )
 #> [1] "1975-01-01" "1975-02-01" "1975-03-01" "1975-04-01" "1975-07-01"
 ismi_to_grid(
-    d    = data.frame(date = as.Date(c("2020-01-10", "2020-01-20", "2020-02-05")), value = c(1, 3, 5))
+    d    = data.frame(
+               date  = as.Date(c("2020-01-10", "2020-01-20", "2020-02-05"))
+             , value = c(1, 3, 5)
+             )
   , grid = ismi_months("2020-01-01", n = 2)
   , freq = "month"
   , agg  = c("mean", "last", "sum")[1]

@@ -34,10 +34,13 @@ Downloads the FRED series and builds the controls of the paper on a monthly grid
 \donttest{
 if (curl::has_internet()) {
   ctrl <-
-    ismi_us_controls(
-        grid         = ismi_months("2015-01-01", "2024-12-01")
-      , shiller_file = NULL
-      , cache_dir    = tempdir()
+    tryCatch(
+        ismi_us_controls(
+            grid         = ismi_months("2015-01-01", "2024-12-01")
+          , shiller_file = NULL
+          , cache_dir    = tempdir()
+          )
+      , error = function(e) message(conditionMessage(e))
       )
 }
 }

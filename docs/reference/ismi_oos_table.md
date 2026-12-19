@@ -41,8 +41,19 @@ A `data.table`.
 ## Examples
 
 ``` r
-oos <- data.frame(method = "ols", n_init = 120, lags = 0, h = c(12, 24), first = as.Date(NA), n = 100,
-                  stat = c(0.95, 0.9), p = c(0.2, 0.04), stat_rw = NA, p_rw = NA)
+oos <-
+  data.frame(
+      method  = "ols"
+    , n_init  = 120
+    , lags    = 0
+    , h       = c(12, 24)
+    , first   = as.Date(NA)
+    , n       = 100
+    , stat    = c(0.95, 0.9)
+    , p       = c(0.2, 0.04)
+    , stat_rw = NA
+    , p_rw    = NA
+    )
 ismi_oos_table(
     oos    = oos
   , method = c("ols", "ridge")[1]

@@ -489,7 +489,12 @@ ismi_weight_factor <- function(roll, scheme = c("shock_size", "rho", "alpha"), k
 #' @param phi optional factors (\code{\link{ismi_weight_factor}}).
 #' @return A \code{data.table} with \code{S_pos}, \code{S_neg}, \code{ISMI}.
 #' @examples
-#' mom <- list(pos = cbind(c(1, 0), c(0, 0)), neg = cbind(c(0, 0), c(1, 1)), avail = matrix(TRUE, 2, 2))
+#' mom <-
+#'   list(
+#'       pos   = cbind(c(1, 0), c(0, 0))
+#'     , neg   = cbind(c(0, 0), c(1, 1))
+#'     , avail = matrix(TRUE, 2, 2)
+#'     )
 #' ismi_shares(
 #'     mom   = mom
 #'   , w_lag = rbind(c(0.5, 0.5), c(0.25, 0.75))

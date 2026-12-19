@@ -24,10 +24,13 @@ Reads a series from FRED's public CSV interface (no API key) and caches it. Miss
 \donttest{
 if (curl::has_internet()) {
   pce <-
-    ismi_fred(
-        id        = "PCEPI"
-      , cache_dir = tempdir()
-      , refresh   = FALSE
+    tryCatch(
+        ismi_fred(
+            id        = "PCEPI"
+          , cache_dir = tempdir()
+          , refresh   = FALSE
+          )
+      , error = function(e) message(conditionMessage(e))
       )
 }
 }

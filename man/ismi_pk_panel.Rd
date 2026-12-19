@@ -31,8 +31,12 @@ the extraction. Group rows are dropped; commodities are identified by their code
 most often printed.
 }
 \examples{
-txt <- function(cur, prev, ya) c("Annexure A:CPI (Urban) Index Numbers by Commodity Groups & Commodities",
-                                 sprintf("01 Wheat 0.6120 \%.2f \%.2f \%.2f + 0.10 + 1.00", cur, prev, ya))
+txt <- function(cur, prev, ya) {
+  c(
+      "Annexure A:CPI (Urban) Index Numbers by Commodity Groups & Commodities"
+    , sprintf("01 Wheat 0.6120 \%.2f \%.2f \%.2f + 0.10 + 1.00", cur, prev, ya)
+    )
+}
 p <- rbind(ismi_pk_parse_review(txt(101, 100, 95), "2020-02", "urban"),
            ismi_pk_parse_review(txt(102, 101, 96), "2020-03", "urban"))
 pk <-

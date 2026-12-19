@@ -49,13 +49,15 @@ A `data.table` on `grid`.
 # \donttest{
 if (curl::has_internet()) {
   ctrl <-
-    ismi_us_controls(
-        grid         = ismi_months("2015-01-01", "2024-12-01")
-      , shiller_file = NULL
-      , cache_dir    = tempdir()
+    tryCatch(
+        ismi_us_controls(
+            grid         = ismi_months("2015-01-01", "2024-12-01")
+          , shiller_file = NULL
+          , cache_dir    = tempdir()
+          )
+      , error = function(e) message(conditionMessage(e))
       )
 }
-#> Warning: cannot open URL 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI': HTTP status was '403 Forbidden'
-#> Error in utils::download.file(sprintf("https://fred.stlouisfed.org/graph/fredgraph.csv?id=%s",     id), f, quiet = TRUE, mode = "wb"): cannot open URL 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI'
+#> ismi_fred(): could not download the FRED series PCEPI (URL 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI': status was 'Stream error in the HTTP/2 framing layer'). Check the internet connection, or download https://fred.stlouisfed.org/graph/fredgraph.csv?id=PCEPI by hand and pass its folder as cache_dir.
 # }
 ```

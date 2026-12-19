@@ -21,7 +21,7 @@ execute:
   message: false
 ---
 
-{{< include _ismi-macros.md >}}
+{{< include include/_ismi-macros.md >}}
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
