@@ -30,7 +30,7 @@ knitr::opts_chunk$set(
   , comment    = " "
   , fig.width  = 7
   , fig.height = 4.2
-  , dev        = if (knitr::is_latex_output()) "tikz" else "svg"
+  , dev        = if (knitr::is_latex_output()) "tikz" else "ragg_png"
   , sanitize   = knitr::is_latex_output()
   )
 # PDF version: figures are TikZ pictures typeset by LaTeX in the font of the document (S+ and S- in TeX), and

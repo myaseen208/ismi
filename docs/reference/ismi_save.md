@@ -3,7 +3,10 @@
 Saves any graph of the package (or any ggplot or patchwork). The format
 follows the file extension:
 
-- `.pdf`: a vector PDF through the Cairo device, which embeds the fonts;
+- `.pdf`: a vector PDF through the Cairo device, which embeds the fonts
+  (where Cairo cannot be loaded, as on macOS without XQuartz, through
+  [`pdf()`](https://rdrr.io/r/grDevices/pdf.html) instead, with a
+  message);
 
 - `.tex`: TikZ code through tikzDevice, for `\input{}` in a LaTeX
   document, so that the labels are set by LaTeX in the document font.

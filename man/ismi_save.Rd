@@ -34,7 +34,8 @@ The file name, invisibly.
 \description{
 Saves any graph of the package (or any ggplot or patchwork). The format follows the file extension:
 \itemize{
-  \item \code{.pdf}: a vector PDF through the Cairo device, which embeds the fonts;
+  \item \code{.pdf}: a vector PDF through the Cairo device, which embeds the fonts (where Cairo cannot be loaded,
+    as on macOS without XQuartz, through \code{pdf()} instead, with a message);
   \item \code{.tex}: TikZ code through \pkg{tikzDevice}, for \code{\\input{}} in a LaTeX document, so that the
     labels are set by LaTeX in the document font. The series symbols are written in TeX
     (\eqn{S^+_t}{S+[t]}, \eqn{S^-_t}{S-[t]}), and the characters \code{\%}, \code{&} and \code{#} in other text are

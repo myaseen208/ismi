@@ -64,3 +64,10 @@ test_that("PDF output uses plotmath labels even inside a TikZ session", {
   expect_gt(file.size(f), 1000)
   expect_true(getOption("ismi.tex"))
 })
+
+test_that("ismi_save falls back to pdf() where Cairo cannot be loaded", {
+  local_mocked_bindings(.ismi_has_cairo = function() FALSE)
+  f <- tempfile(fileext = ".pdf")
+  expect_message(ismi_save(ismi_plot(x, panel = "components"), f, width = 4, height = 3), "Cairo is not available")
+  expect_gt(file.size(f), 1000)
+})

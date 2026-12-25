@@ -396,7 +396,8 @@ ismi_plot_groups <- function(g, ncol = 1L, base_size = 10, base_family = "") {
 #' @description
 #' Saves any graph of the package (or any ggplot or patchwork). The format follows the file extension:
 #' \itemize{
-#'   \item \code{.pdf}: a vector PDF through the Cairo device, which embeds the fonts;
+#'   \item \code{.pdf}: a vector PDF through the Cairo device, which embeds the fonts (where Cairo cannot be loaded,
+#'     as on macOS without XQuartz, through \code{pdf()} instead, with a message);
 #'   \item \code{.tex}: TikZ code through \pkg{tikzDevice}, for \code{\\input{}} in a LaTeX document, so that the
 #'     labels are set by LaTeX in the document font. The series symbols are written in TeX
 #'     (\eqn{S^+_t}{S+[t]}, \eqn{S^-_t}{S-[t]}), and the characters \code{\%}, \code{&} and \code{#} in other text are
@@ -438,7 +439,12 @@ ismi_save <- function(plot, file, width = 6.5, height = 4, dpi = 300, standalone
     on.exit(options(old_tex), add = TRUE)
   }
   if (ext == "pdf") {
-    grDevices::cairo_pdf(filename = file, width = width, height = height)
+    if (.ismi_has_cairo()) {
+      grDevices::cairo_pdf(filename = file, width = width, height = height)
+    } else {
+      message("ismi_save(): Cairo is not available (on macOS it needs XQuartz); writing the PDF with pdf().")
+      grDevices::pdf(file = file, width = width, height = height, useDingbats = FALSE)
+    }
     on.exit(grDevices::dev.off(), add = TRUE)
     print(plot)
     return(invisible(file))
@@ -470,3 +476,6 @@ ismi_save <- function(plot, file, width = 6.5, height = 4, dpi = 300, standalone
   }
   .ismi_stop("ismi_save", "use a file name ending in .pdf, .tex or .png.")
 }
+
+# TRUE when the Cairo devices work (on macOS they need XQuartz; without it capabilities() warns and gives FALSE)
+.ismi_has_cairo <- function() isTRUE(suppressWarnings(capabilities("cairo")))
