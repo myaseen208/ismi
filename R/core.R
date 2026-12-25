@@ -173,7 +173,8 @@ ismi_rolling <- function(pi, p = 1L, window = 120L, t_idx = seq_len(nrow(pi)), K
     if (length(w)) w[1L] - 1L else -1L
   })
   r <- .ismi_rolling_cpp(pi, as.integer(p), as.integer(window), t_idx, as.integer(K), X, as.integer(threads),
-                         as.integer(window_type == "expanding"), as.integer(first), as.integer(min_window))
+                         as.integer(window_type == "expanding"), as.integer(first), as.integer(min_window),
+                         .ismi_obs_weights(nrow(pi)))
   r$order <- ifelse(is.na(r$rho), NA_integer_, as.integer(p))
   r$order <- matrix(r$order, nrow(pi))
   dimnames(r$rho) <- dimnames(r$alpha) <- dimnames(r$sd) <- dimnames(r$n) <- dimnames(r$order) <- list(NULL, colnames(pi))
@@ -293,7 +294,7 @@ ismi_benchmarks <- function(pi, t_idx = seq_len(nrow(pi)), window = 120L, window
     if (length(w)) w[1L] - 1L + shift else -1L
   })
   r <- .ismi_rolling_cpp(pi, as.integer(q), 1L, as.integer(t_idx), as.integer(K), X, as.integer(threads), 1L,
-                         as.integer(first), as.integer(min_window - shift))
+                         as.integer(first), as.integer(min_window - shift), .ismi_obs_weights(nrow(pi)))
   r$order <- matrix(ifelse(is.na(r$rho), NA_integer_, as.integer(q)), nrow(pi))
   dimnames(r$rho) <- dimnames(r$alpha) <- dimnames(r$sd) <- dimnames(r$n) <- dimnames(r$order) <- list(NULL, colnames(pi))
   structure(c(r, list(p = as.integer(q), window = NA_integer_, window_type = "expanding",
@@ -627,7 +628,11 @@ ismi <- function(prices, dates = NULL, weights = NULL, weight_type = c("expendit
                                  min_window = as.integer(min_window), benchmark = benchmark, p = as.integer(p),
                                  p_max = as.integer(p_max), rule = rule, k = as.integer(k), m = as.integer(m),
                                  min_size = min_size, K = as.integer(K), weight_type = panel$weight_type,
-                                 weight_lag = as.integer(weight_lag), start = start, xreg = !is.null(xreg))),
+                                 weight_lag = as.integer(weight_lag), start = start, xreg = !is.null(xreg)),
+                 args = list(window = window, window_type = window_type, min_window = min_window,
+                             benchmark = benchmark, p = p, p_max = p_max, expected = expected, rule = rule, k = k,
+                             m = m, min_size = min_size, weight_lag = weight_lag, start = start, K = K, xreg = xreg,
+                             threads = threads)),
             class = "ismi")
 }
 

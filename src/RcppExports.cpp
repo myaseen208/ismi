@@ -10,9 +10,42 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// ismi_alasso_cd
+NumericMatrix ismi_alasso_cd(NumericMatrix G, NumericVector c, NumericVector w, NumericVector lambda, NumericMatrix B0, double tol, int maxit);
+RcppExport SEXP _ismi_ismi_alasso_cd(SEXP GSEXP, SEXP cSEXP, SEXP wSEXP, SEXP lambdaSEXP, SEXP B0SEXP, SEXP tolSEXP, SEXP maxitSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type G(GSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type c(cSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type w(wSEXP);
+    Rcpp::traits::input_parameter< NumericVector >::type lambda(lambdaSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type B0(B0SEXP);
+    Rcpp::traits::input_parameter< double >::type tol(tolSEXP);
+    Rcpp::traits::input_parameter< int >::type maxit(maxitSEXP);
+    rcpp_result_gen = Rcpp::wrap(ismi_alasso_cd(G, c, w, lambda, B0, tol, maxit));
+    return rcpp_result_gen;
+END_RCPP
+}
+// ismi_oos_ols_cpp
+NumericMatrix ismi_oos_ols_cpp(NumericMatrix Z, NumericMatrix Y, LogicalVector okrow, int s0, IntegerVector us, int h);
+RcppExport SEXP _ismi_ismi_oos_ols_cpp(SEXP ZSEXP, SEXP YSEXP, SEXP okrowSEXP, SEXP s0SEXP, SEXP usSEXP, SEXP hSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< NumericMatrix >::type Z(ZSEXP);
+    Rcpp::traits::input_parameter< NumericMatrix >::type Y(YSEXP);
+    Rcpp::traits::input_parameter< LogicalVector >::type okrow(okrowSEXP);
+    Rcpp::traits::input_parameter< int >::type s0(s0SEXP);
+    Rcpp::traits::input_parameter< IntegerVector >::type us(usSEXP);
+    Rcpp::traits::input_parameter< int >::type h(hSEXP);
+    rcpp_result_gen = Rcpp::wrap(ismi_oos_ols_cpp(Z, Y, okrow, s0, us, h));
+    return rcpp_result_gen;
+END_RCPP
+}
 // ismi_rolling_cpp
-List ismi_rolling_cpp(NumericMatrix pi, int p, int window, IntegerVector t_idx, int K, NumericMatrix xreg, int nthreads, int expanding, IntegerVector first, int min_window);
-RcppExport SEXP _ismi_ismi_rolling_cpp(SEXP piSEXP, SEXP pSEXP, SEXP windowSEXP, SEXP t_idxSEXP, SEXP KSEXP, SEXP xregSEXP, SEXP nthreadsSEXP, SEXP expandingSEXP, SEXP firstSEXP, SEXP min_windowSEXP) {
+List ismi_rolling_cpp(NumericMatrix pi, int p, int window, IntegerVector t_idx, int K, NumericMatrix xreg, int nthreads, int expanding, IntegerVector first, int min_window, NumericVector w);
+RcppExport SEXP _ismi_ismi_rolling_cpp(SEXP piSEXP, SEXP pSEXP, SEXP windowSEXP, SEXP t_idxSEXP, SEXP KSEXP, SEXP xregSEXP, SEXP nthreadsSEXP, SEXP expandingSEXP, SEXP firstSEXP, SEXP min_windowSEXP, SEXP wSEXP) {
 BEGIN_RCPP
     Rcpp::RObject rcpp_result_gen;
     Rcpp::RNGScope rcpp_rngScope_gen;
@@ -26,7 +59,8 @@ BEGIN_RCPP
     Rcpp::traits::input_parameter< int >::type expanding(expandingSEXP);
     Rcpp::traits::input_parameter< IntegerVector >::type first(firstSEXP);
     Rcpp::traits::input_parameter< int >::type min_window(min_windowSEXP);
-    rcpp_result_gen = Rcpp::wrap(ismi_rolling_cpp(pi, p, window, t_idx, K, xreg, nthreads, expanding, first, min_window));
+    Rcpp::traits::input_parameter< NumericVector >::type w(wSEXP);
+    rcpp_result_gen = Rcpp::wrap(ismi_rolling_cpp(pi, p, window, t_idx, K, xreg, nthreads, expanding, first, min_window, w));
     return rcpp_result_gen;
 END_RCPP
 }
@@ -44,7 +78,9 @@ END_RCPP
 }
 
 static const R_CallMethodDef CallEntries[] = {
-    {"_ismi_ismi_rolling_cpp", (DL_FUNC) &_ismi_ismi_rolling_cpp, 10},
+    {"_ismi_ismi_alasso_cd", (DL_FUNC) &_ismi_ismi_alasso_cd, 7},
+    {"_ismi_ismi_oos_ols_cpp", (DL_FUNC) &_ismi_ismi_oos_ols_cpp, 6},
+    {"_ismi_ismi_rolling_cpp", (DL_FUNC) &_ismi_ismi_rolling_cpp, 11},
     {"_ismi_ismi_momentum_cpp", (DL_FUNC) &_ismi_ismi_momentum_cpp, 2},
     {NULL, NULL, 0}
 };

@@ -5,11 +5,11 @@ Z_s + e\\ is estimated on the pairs \\(Z_s, \pi\_{s+h})\\, \\s = s_0,
 \dots, u - h\\, so every outcome used is observed at \\u\\, and the
 forecast is \\\hat\pi\_{u+h\|u} = \hat c + \hat\beta^\top Z_u\\. The
 estimation window expands one month at a time; the cross products are
-updated by one row per month instead of refitting, so the whole path
-costs about one fit. Rows with a missing value are skipped. While the
-window has fewer than twice as many pairs as coefficients (where the
-normal equations are poorly conditioned), or when it is rank deficient,
-the fit uses pivoted QR, with dropped coefficients set to zero.
+updated by one row per month instead of refitting (in C++), so the whole
+path costs about one fit. Rows with a missing value are skipped. The
+predictors are centred before the fit, and the normal equations are
+solved by a Cholesky factor that drops a column collinear with earlier
+ones (coefficient zero), as pivoted QR does.
 
 ## Usage
 

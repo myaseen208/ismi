@@ -101,7 +101,7 @@ The sentences describe the estimates; they are not forecasts."></head><body>
 <span><span class="fu">ismi_interpret</span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'ismi_interpretation'</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">x</span>, width <span class="op">=</span> <span class="fl">100L</span>, <span class="va">...</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/format.html" class="external-link">format</a></span><span class="op">(</span><span class="va">x</span>, width <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/options.html" class="external-link">getOption</a></span><span class="op">(</span><span class="st">"width"</span>, <span class="fl">80L</span><span class="op">)</span>, <span class="va">...</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># S3 method for class 'ismi_interpretation'</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">x</span>, <span class="va">...</span><span class="op">)</span></span></code></pre></div>
@@ -120,7 +120,7 @@ The sentences describe the estimates; they are not forecasts."></head><body>
 
 
 <dt id="arg-width">width<a class="anchor" aria-label="anchor" href="#arg-width"></a></dt>
-<dd><p>the line width for wrapping.</p></dd>
+<dd><p>the line width for wrapping (default: the console width, <code>getOption("width")</code>).</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -136,23 +136,24 @@ The sentences describe the estimates; they are not forecasts."></head><body>
 <span class="r-in"><span><span class="fu">ismi_interpret</span><span class="op">(</span></span></span>
 <span class="r-in"><span>    x <span class="op">=</span> <span class="va">x</span></span></span>
 <span class="r-in"><span>  <span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> In Dec 1983 the index is 0.04: no clear momentum in category inflation (percentile 65 of its</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> history).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> In Dec 1983 the index is 0.04: no clear momentum in category inflation</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> (percentile 65 of its history).</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Findings:</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   13% of the basket is in a run of positive shocks and 9% in a run of negative shocks.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   13% of the basket is in a run of positive shocks and 9% in a run of negative</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   shocks.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   A year earlier the index was -0.22, so it has risen by 0.26.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   Over Jan 1969 to Dec 1983 it averaged -0.04 and ranged from -0.49 to 0.28.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   Category-months in runs: 0.107 positive and 0.142 negative, against 0.125 each with independent</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   shocks.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   Category-months in runs: 0.107 positive and 0.142 negative, against 0.125</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   each with independent shocks.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> Cautions:</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   With 20 categories the index moves in steps; each category weighs a lot.</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> </span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> The index is the share of the basket whose inflation has come in above its own benchmark in each of</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> the last k periods, minus the share that has come in below. It runs from -1 to 1; values near zero</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> mean no common direction. It measures how widespread persistent surprises are, not how large they</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> are.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> The index is the share of the basket whose inflation has come in above its own</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> benchmark in each of the last k periods, minus the share that has come in</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> below. It runs from -1 to 1; values near zero mean no common direction. It</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> measures how widespread persistent surprises are, not how large they are.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

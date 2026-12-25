@@ -89,6 +89,17 @@ reference:
       - ismi_oos_compare
       - ismi_oos_table
       - ismi_rmsfe
+  - title: Robustness checks of the paper
+    desc: The bootstrap of footnote 16, the null-model bootstrap of footnote 20 and the averages of Table A7.
+    contents:
+      - ismi_block_bootstrap
+      - ismi_oos_bootstrap
+      - ismi_oos_average
+  - title: Extensions beyond the paper
+    desc: Not in Lansing and Shapiro (2026); other ways to ask the same out-of-sample question.
+    contents:
+      - ismi_alasso_paths
+      - ismi_gw_test
   - title: Theory and simulation
     contents:
       - ismi_run_probability

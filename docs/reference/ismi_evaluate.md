@@ -13,10 +13,18 @@ Runs the tests of the paper for any country, target and set of controls:
   [`ismi_lp_price`](https://myaseen208.com/ismi/reference/ismi_lp_price.md));
 
 - out-of-sample OLS and ridge comparisons (Tables 2-3,
-  [`ismi_oos_compare`](https://myaseen208.com/ismi/reference/ismi_oos_compare.md)).
+  [`ismi_oos_compare`](https://myaseen208.com/ismi/reference/ismi_oos_compare.md)),
+  and on request the adaptive lasso extension (`"alasso"`).
 
-Defaults scale with the frequency (\\m\\ periods per year): horizons
-\\m, 2m, 3m\\, local projections to five years with \\m\\ lags,
+The bootstrap checks of the paper are separate functions, because they
+take longer:
+[`ismi_block_bootstrap`](https://myaseen208.com/ismi/reference/ismi_block_bootstrap.md)
+(footnote 16),
+[`ismi_oos_bootstrap`](https://myaseen208.com/ismi/reference/ismi_oos_bootstrap.md)
+(footnote 20) and
+[`ismi_oos_average`](https://myaseen208.com/ismi/reference/ismi_oos_average.md)
+(Table A7). Defaults scale with the frequency (\\m\\ periods per year):
+horizons \\m, 2m, 3m\\, local projections to five years with \\m\\ lags,
 out-of-sample horizons from one to three years, initial windows of 10,
 15 and 20 years, and ridge validation from five years.
 
@@ -38,7 +46,7 @@ ismi_evaluate(
   oos_init = NULL,
   oos_start = NULL,
   ridge_n_val = NULL,
-  parts = c("insample", "lp", "ols", "ridge"),
+  parts = c("insample", "lp", "ols", "ridge", "alasso"),
   start = NULL,
   end = NULL
 )
@@ -98,8 +106,9 @@ print(x, ...)
 
 - parts:
 
-  the tests to run: any of `"insample"`, `"lp"`, `"ols"`, `"ridge"`
-  (ridge is the slowest).
+  the tests to run: any of `"insample"`, `"lp"`, `"ols"`, `"ridge"` and
+  `"alasso"` (ridge and adaptive lasso are the slowest; adaptive lasso
+  is not run by default).
 
 - start, end:
 

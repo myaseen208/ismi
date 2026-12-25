@@ -30,7 +30,7 @@ ismi_interpret(x, ...)
 ismi_interpret(x, ...)
 
 # S3 method for class 'ismi_interpretation'
-format(x, width = 100L, ...)
+format(x, width = getOption("width", 80L), ...)
 
 # S3 method for class 'ismi_interpretation'
 print(x, ...)
@@ -48,7 +48,8 @@ print(x, ...)
 
 - width:
 
-  the line width for wrapping.
+  the line width for wrapping (default: the console width,
+  `getOption("width")`).
 
 ## Value
 
@@ -65,21 +66,22 @@ x <- ismi(sim$prices, sim$dates, sim$expenditures, threads = 1)
 ismi_interpret(
     x = x
   )
-#> In Dec 1983 the index is 0.04: no clear momentum in category inflation (percentile 65 of its
-#> history).
+#> In Dec 1983 the index is 0.04: no clear momentum in category inflation
+#> (percentile 65 of its history).
 #> 
 #> Findings:
-#>   13% of the basket is in a run of positive shocks and 9% in a run of negative shocks.
+#>   13% of the basket is in a run of positive shocks and 9% in a run of negative
+#>   shocks.
 #>   A year earlier the index was -0.22, so it has risen by 0.26.
 #>   Over Jan 1969 to Dec 1983 it averaged -0.04 and ranged from -0.49 to 0.28.
-#>   Category-months in runs: 0.107 positive and 0.142 negative, against 0.125 each with independent
-#>   shocks.
+#>   Category-months in runs: 0.107 positive and 0.142 negative, against 0.125
+#>   each with independent shocks.
 #> 
 #> Cautions:
 #>   With 20 categories the index moves in steps; each category weighs a lot.
 #> 
-#> The index is the share of the basket whose inflation has come in above its own benchmark in each of
-#> the last k periods, minus the share that has come in below. It runs from -1 to 1; values near zero
-#> mean no common direction. It measures how widespread persistent surprises are, not how large they
-#> are.
+#> The index is the share of the basket whose inflation has come in above its own
+#> benchmark in each of the last k periods, minus the share that has come in
+#> below. It runs from -1 to 1; values near zero mean no common direction. It
+#> measures how widespread persistent surprises are, not how large they are.
 ```

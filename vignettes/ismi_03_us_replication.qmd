@@ -1,7 +1,8 @@
 ---
 title: "The index for the United States: replication of Lansing and Shapiro (2026)"
 author: "Muhammad Yaseen"
-date: last-modified
+date: now
+date-format: "YYYY-MM-DD HH:mm"
 format:
   html:
     self-contained: true
@@ -25,7 +26,7 @@ execute:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
-    collapse   = TRUE
+    collapse   = !knitr::is_latex_output()
   , comment    = " "
   , fig.width  = 7
   , fig.height = 4.2
@@ -86,8 +87,17 @@ categories, against 130 in the paper, whose hand selection is not published. A d
 
 ```{r}
 ismi_us_pce
-head(ismi_us_pce$items, 8)
 table(ismi_us_pce$items$group)
+```
+
+The first eight categories:
+
+```{r}
+ismi_table(
+    x         = head(ismi_us_pce$items[, c("line", "label", "group")], 8)
+  , col_names = c("Line", "Category", "Group")
+  , align     = c("r", "l", "l")
+  )
 ```
 
 The S&P 500 is Shiller's monthly average of daily closes, extended after September 2023 with FRED's daily series
@@ -344,6 +354,203 @@ The paper reports that the index lowers the RMSFE in 64 of 70 OLS comparisons, a
 in Panel A and $+3.8$ percent in Panel B. With 120 automatically selected categories instead of the paper's 130, the
 first two are close and the third differs. The p values are from the Diebold-Mariano test with $h - 1$ Bartlett lags
 (`**` $p < 0.05$, `*` $p < 0.10$).
+
+## Averages over lag orders (Table A7)
+
+Table A7 of the paper uses small ridge models: a constant, 12-month inflation and its lags, and the index with the
+same lags (Panel B adds 12-month core inflation). Each entry averages the percentage changes in RMSFE over lag
+orders 1 to 3, all on the same forecast dates, with a 15-year initial window. The test of a zero average uses
+delta-method standard errors with $h - 1$ Bartlett lags, so the dependence across lag orders is accounted for.
+
+```{r}
+a7 <- list()
+for (panel in c("A", "B")) {
+  bv <- if (panel == "A") "pi12" else c("pi12", "core12")
+  a <-
+    ismi_oos_average(
+        data      = D
+      , target    = "pi12"
+      , base_vars = bv
+      , add_var   = "ISMI"
+      , horizons  = c(12, 18, 24, 30, 36)
+      , lags      = 1:3
+      , n_init    = 180
+      , start     = "1970-01-01"
+      , method    = "ridge"
+      , what      = c("vs_without", "without_vs_rw", "vs_rw")
+      )
+  a[, panel := panel]
+  a7[[panel]] <- a
+}
+a7 <- rbindlist(a7, fill = TRUE)
+a7[, stars := fifelse(p < 0.05, "**", fifelse(p < 0.10, "*", ""))]
+a7[, cell := sprintf("%+.1f%s", avg, stars)]
+tabA7 <-
+  dcast(
+      data      = a7
+    , formula   = panel + h ~ what
+    , value.var = "cell"
+    )
+setcolorder(tabA7, c("panel", "h", "vs_without", "without_vs_rw", "vs_rw"))
+ismi_table(
+    x         = tabA7
+  , col_names = c("Panel", "$h$", "Adding ISMI", "Without vs RW", "With vs RW")
+  )
+```
+
+In these small models, adding the index lowers the average RMSFE at 30 and 36 months, by 1 to 4 percent, but not
+at 12 to 24 months, and none of the ten averages in the first column is significant at 10 percent. With headline
+inflation only (Panel A), the model with the index beats the random walk at 12 months at 5 percent. Set these
+numbers against Table A7 of the paper with care: the panel here has 120 categories instead of 130, and the data run
+to September 2026.
+
+## Bootstrap p values for the least-squares gains (footnote 20)
+
+Nested models handicap the Diebold-Mariano test: under the null the larger model carries extra estimation noise, so
+its RMSFE ratio tends to sit above one. The paper therefore simulates data from the model without the index and
+repeats the expanding-window comparisons. `ismi_oos_bootstrap()` does this with a fixed-regressor bootstrap: the
+outcomes are rebuilt from the fitted model without the index plus residuals resampled in moving blocks of
+$\max(h, 12)$ months, the predictors stay as they are, and the p value is the share of bootstrap ratios at or below
+the observed one.
+
+```{r}
+fb <-
+  ismi_oos_bootstrap(
+      data      = D
+    , target    = "pi12"
+    , base_vars = c("pi12", setdiff(ctrl, "rec"))
+    , add_var   = "ISMI"
+    , horizons  = c(12, 18, 24, 30, 36)
+    , lags      = 0
+    , n_init    = c(120, 180, 240)
+    , start     = "1970-01-01"
+    , B         = 499
+    , block     = NULL
+    , seed      = 2026
+    )
+ismi_table(
+    x         = fb[, .(n_init, h, n, stat, p_dm, p_boot)]
+  , digits    = c(0, 0, 0, 3, 3, 3)
+  , col_names = c("Initial window", "$h$", "Forecasts", "RMSFE ratio", "DM $p$", "Bootstrap $p$")
+  )
+c(dm_5pct = sum(fb$p_dm < 0.05), bootstrap_5pct = sum(fb$p_boot < 0.05), cells = nrow(fb))
+```
+
+The paper reports that all 23 improvements significant at 5 percent under Diebold-Mariano remain so under its
+simulation. Here 7 of the 15 cells (lag order 0) are significant at 5 percent by Diebold-Mariano, all 7 stay
+significant under the bootstrap, and 6 more join them: the bootstrap p values are smaller in most cells, as they
+should be for nested models.
+
+## Uncertainty from estimating the index (footnote 16)
+
+The index is a generated regressor: it comes from 120 rolling AR fits, and the Newey-West errors of Table 1 treat it
+as known. The block-weighted bootstrap of the paper re-estimates every category model and rebuilds the index in each
+draw. Months are cut into blocks, each block gets a random weight with mean one, the category benchmarks and the
+predictive regression are refitted with those weights, and the spread of the index coefficient across draws gives
+basic and percentile intervals.
+
+```{r}
+bb60 <-
+  ismi_block_bootstrap(
+      x        = x
+    , data     = D
+    , target   = "pi12"
+    , controls = ctrl
+    , horizons = c(12, 24, 36)
+    , var      = "ISMI"
+    , block    = 60
+    , B        = 199
+    , level    = 0.95
+    , start    = "1969-01-01"
+    , end      = NULL
+    , seed     = 2026
+    )
+bb120 <-
+  ismi_block_bootstrap(
+      x        = x
+    , data     = D
+    , target   = "pi12"
+    , controls = ctrl
+    , horizons = c(12, 24, 36)
+    , var      = "ISMI"
+    , block    = 120
+    , B        = 199
+    , level    = 0.95
+    , start    = "1969-01-01"
+    , end      = NULL
+    , seed     = 2026
+    )
+bb <- rbind(cbind(block = 60, bb60$table), cbind(block = 120, bb120$table))
+ismi_table(
+    x         = bb[, .(block, h, estimate, se_boot, basic_lo, basic_hi, pct_lo, pct_hi)]
+  , digits    = c(0, 0, 2, 2, 2, 2, 2, 2)
+  , col_names = c("Block", "$h$", "Estimate", "Bootstrap SE", "Basic low", "Basic high", "Percentile low",
+                  "Percentile high")
+  )
+```
+
+In the paper, with controls and 60-month blocks, both intervals exclude zero at all three horizons; with
+120-month blocks the 36-month percentile interval just includes zero. Each draw refits the whole index, so this
+chunk takes a few minutes.
+
+# Beyond the paper: adaptive lasso and the Giacomini-White test
+
+The two tools in this section are not in Lansing and Shapiro (2026). They are extensions that ask the same
+question in a different way.
+
+The Giacomini-White test (`ismi_gw_test()`) checks equal accuracy given what was known when the forecast was made:
+the loss difference is interacted with a constant and with the loss difference observed $h$ months earlier.
+`ismi_oos_compare()` reports it next to the Diebold-Mariano p value, and `ismi_oos_table(test = "gw")` puts its
+stars on Table 2. Giacomini and White derive the test for rolling windows; with the expanding windows used here,
+treat it as a robustness check rather than an exact test.
+
+```{r}
+ismi_table(
+    x = ismi_oos_table(
+            oos    = oos
+          , method = "ols"
+          , what   = "vs_without"
+          , test   = "gw"
+          )
+  )
+```
+
+The adaptive lasso (`ismi_alasso_paths()`) keeps the ridge set-up of Table 3: the same target, standardization,
+recursive choice of the penalty and random-walk limit. The difference is that the penalty can set the index
+coefficients exactly to zero. The column `sel` is the share of forecast dates at which the chosen model keeps the
+index, a direct reading of how often the data want it.
+
+```{r}
+al <-
+  ismi_oos_compare(
+      data      = D
+    , target    = "pi12"
+    , base_vars = c("pi12", setdiff(ctrl, "rec"))
+    , add_var   = "ISMI"
+    , horizons  = c(12, 18, 24, 30, 36)
+    , lags      = c(0, 1)
+    , n_init    = c(120, 180, 240)
+    , start     = "1970-01-01"
+    , method    = "alasso"
+    , gw        = "conditional"
+    , alasso    = list(n_lambda = 25, lambda_min_ratio = 1e-4, gamma = 1, ridge_first = 0.01)
+    )
+ismi_table(
+    x = ismi_oos_table(oos = al, method = "alasso", what = "vs_without")
+  )
+ismi_table(
+    x         = dcast(al, n_init + lags ~ h, value.var = "sel")
+  , digits    = 2
+  , caption   = "Share of forecast dates at which the adaptive lasso keeps the index."
+  )
+```
+
+With the paper's controls, the adaptive lasso almost never keeps the index. It does so at about a tenth of the
+forecast dates at 24 months with a 10-year initial window, and never with 15- or 20-year windows. So the gaps
+between the two adaptive lasso models above come from the first-stage weights and the chosen penalty, not from an
+index coefficient. Ridge keeps every predictor with a small weight, and that is where the index earns its gains; a
+sparse model does not find it worth a coefficient once the controls are in. On simulated data, where the index
+drives inflation by construction, the adaptive lasso keeps the index at up to about a third of the dates.
 
 # The index after external shocks (Figure 3)
 

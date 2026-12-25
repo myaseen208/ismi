@@ -26,7 +26,8 @@ differences \eqn{d_t = e_{1,t}^2 - e_{0,t}^2}{d[t] = e1[t]^2 - e0[t]^2},
 \deqn{\mathrm{DM} = \frac{\bar d}{\sqrt{\hat\Omega/n}}, \qquad \hat\Omega = \hat\gamma_0 + 2\sum_{j=1}^{h-1}\Bigl(1 -
 \frac{j}{h}\Bigr)\hat\gamma_j,}{DM = mean(d) / sqrt(Omega / n), Omega = gamma_0 + 2 sum_j (1 - j / h) gamma_j,}
 a Bartlett long-run variance with \eqn{h - 1}{h - 1} lags (\eqn{h}{h}-step forecasts overlap), and a two-sided
-normal p value. A negative statistic favours the first forecast.
+normal p value. A negative statistic favours the first forecast; identical forecasts give a statistic of 0 and
+p = 1.
 }
 \examples{
 set.seed(1)

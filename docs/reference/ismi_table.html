@@ -19,7 +19,9 @@ Which table of a result is used:
 an index from ismi: component = &quot;index&quot; (default; date, \(S^+_t\),
     \(S^-_t\) and the index), &quot;summary&quot; or &quot;runs&quot; (ismi_run_shares);
 an evaluation from ismi_evaluate: &quot;insample&quot; (default; the regression table),
-    &quot;ols&quot;, &quot;ridge&quot;, &quot;ridge_rw&quot; (ismi_oos_table) or &quot;lp&quot;;
+    &quot;ols&quot;, &quot;ridge&quot;, &quot;ridge_rw&quot;, &quot;alasso&quot;, &quot;alasso_rw&quot;
+    (ismi_oos_table) or &quot;lp&quot;;
+a bootstrap from ismi_block_bootstrap: its table of intervals;
 a regression table from ismi_reg_table, a data frame, a data.table or a matrix:
     itself.
 
@@ -33,7 +35,9 @@ Which table of a result is used:
 an index from ismi: component = &quot;index&quot; (default; date, \(S^+_t\),
     \(S^-_t\) and the index), &quot;summary&quot; or &quot;runs&quot; (ismi_run_shares);
 an evaluation from ismi_evaluate: &quot;insample&quot; (default; the regression table),
-    &quot;ols&quot;, &quot;ridge&quot;, &quot;ridge_rw&quot; (ismi_oos_table) or &quot;lp&quot;;
+    &quot;ols&quot;, &quot;ridge&quot;, &quot;ridge_rw&quot;, &quot;alasso&quot;, &quot;alasso_rw&quot;
+    (ismi_oos_table) or &quot;lp&quot;;
+a bootstrap from ismi_block_bootstrap: its table of intervals;
 a regression table from ismi_reg_table, a data frame, a data.table or a matrix:
     itself.
 
@@ -98,7 +102,9 @@ for PDF output).</p>
 <p>Which table of a result is used:</p><ul><li><p>an index from <code><a href="ismi.html">ismi</a></code>: <code>component = "index"</code> (default; date, \(S^+_t\),
     \(S^-_t\) and the index), <code>"summary"</code> or <code>"runs"</code> (<code><a href="ismi_run_shares.html">ismi_run_shares</a></code>);</p></li>
 <li><p>an evaluation from <code><a href="ismi_evaluate.html">ismi_evaluate</a></code>: <code>"insample"</code> (default; the regression table),
-    <code>"ols"</code>, <code>"ridge"</code>, <code>"ridge_rw"</code> (<code><a href="ismi_oos_table.html">ismi_oos_table</a></code>) or <code>"lp"</code>;</p></li>
+    <code>"ols"</code>, <code>"ridge"</code>, <code>"ridge_rw"</code>, <code>"alasso"</code>, <code>"alasso_rw"</code>
+    (<code><a href="ismi_oos_table.html">ismi_oos_table</a></code>) or <code>"lp"</code>;</p></li>
+<li><p>a bootstrap from <code><a href="ismi_block_bootstrap.html">ismi_block_bootstrap</a></code>: its table of intervals;</p></li>
 <li><p>a regression table from <code><a href="ismi_reg_table.html">ismi_reg_table</a></code>, a data frame, a <code>data.table</code> or a matrix:
     itself.</p></li>
 </ul></div>

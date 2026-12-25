@@ -115,6 +115,9 @@ ismi_interpret.ismi_eval <- function(x, ...) {
     rr <- o[o$method %in% "ridge"]
     if (nrow(rr)) f <- c(f, sprintf("Ridge: adding the index changes the RMSFE by %+.1f%% on average; against the random walk %+.1f%%.",
                                     mean(rr$stat), mean(rr$stat_rw)))
+    aa <- o[o$method %in% "alasso"]
+    if (nrow(aa)) f <- c(f, sprintf("Adaptive lasso (an extension): adding the index changes the RMSFE by %+.1f%% on average, and the index is kept at %.0f%% of forecast dates.",
+                                    mean(aa$stat), 100 * mean(aa$sel, na.rm = TRUE)))
     if (nrow(o) && max(o$n, na.rm = TRUE) < 60) ca <- c(ca, "Few out-of-sample forecasts: the comparisons are imprecise.")
   }
   ca <- c(ca, "Overlapping horizons make the effective sample much smaller than the number of periods.")
@@ -135,9 +138,9 @@ ismi_interpret.ismi_eval <- function(x, ...) {
 }
 
 #' @rdname ismi_interpret
-#' @param width the line width for wrapping.
+#' @param width the line width for wrapping (default: the console width, \code{getOption("width")}).
 #' @export
-format.ismi_interpretation <- function(x, width = 100L, ...) {
+format.ismi_interpretation <- function(x, width = getOption("width", 80L), ...) {
   w <- function(s, ind = "") strwrap(s, width = width, prefix = ind, initial = ind)
   out <- w(x$headline)
   if (length(x$findings)) out <- c(out, "", "Findings:", unlist(lapply(x$findings, function(s) w(s, "  "))))

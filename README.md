@@ -60,6 +60,8 @@ ismi_app()
 | Index | `ismi()`, `ismi_variant()`, `ismi_by_group()`, `ismi_aggregate()`, `ismi_run_shares()` |
 | Building blocks | `ismi_inflation()`, `ismi_weights()`, `ismi_benchmarks()`, `ismi_rolling()`, `ismi_momentum()`, `ismi_weight_factor()`, `ismi_shares()` |
 | Evaluation | `ismi_evaluate()`, `ismi_interpret()`, `ismi_insample()`, `ismi_ols()`, `ismi_reg_table()`, `ismi_lp_price()`, `ismi_lp_shock()`, `ismi_oos_ols()`, `ismi_ridge_paths()`, `ismi_ridge_select()`, `ismi_oos_compare()`, `ismi_oos_table()`, `ismi_dm_test()` |
+| Robustness checks of the paper | `ismi_block_bootstrap()` (footnote 16), `ismi_oos_bootstrap()` (footnote 20), `ismi_oos_average()` (Table A7) |
+| Extensions (not in the paper) | `ismi_alasso_paths()`, `ismi_alasso_select()` (adaptive lasso), `ismi_gw_test()` (Giacomini-White) |
 | Predictors | `ismi_read_series()`, `ismi_fetch_fred()`, `ismi_align_series()`, `ismi_combine_series()`, `ismi_make_controls()`, `ismi_control_recipe()` |
 | Theory | `ismi_run_probability()`, `ismi_run_probability_markov()`, `ismi_ar2()`, `ismi_momentum_corr()`, `ismi_simulate()` |
 | US data | `ismi_us_pce`, `ismi_us_macro`, `ismi_us_load()`, `ismi_us_categories()`, `ismi_us_controls()`, `ismi_fred()`, `ismi_bea_table()`, `ismi_bea_matrix()` |

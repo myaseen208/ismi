@@ -1,7 +1,8 @@
 ---
 title: "Getting started with ismi"
 author: "Muhammad Yaseen"
-date: last-modified
+date: now
+date-format: "YYYY-MM-DD HH:mm"
 format:
   html:
     self-contained: true
@@ -25,7 +26,7 @@ execute:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(
-    collapse   = TRUE
+    collapse   = !knitr::is_latex_output()
   , comment    = " "
   , fig.width  = 7
   , fig.height = 4.2

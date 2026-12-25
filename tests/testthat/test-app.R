@@ -27,3 +27,17 @@ test_that("the application builds, has a guide for every page and exports", {
     expect_equal(e$x$data$ISMI, fit()$data$ISMI)
   })
 })
+
+test_that("the evaluate page shows adaptive lasso and the chosen test", {
+  sim <- ismi_simulate(n_months = 360, n_categories = 20, seed = 1)
+  x <- ismi(sim$prices, sim$dates, sim$expenditures, threads = 1)
+  D <- merge(sim$macro, x$data, by = "date")
+  ev <- list(oos = ismi_oos_compare(D, "pi12", c("pi12", "unrate"), "ISMI", 12, 0, 120, "1969-01-01",
+                                    c("ols", "alasso")))
+  tb <- .ismi_app_oos(ev, "alasso", "vs_without", "gw")
+  expect_true("kept" %in% names(tb))
+  expect_equal(.ismi_app_oos(ev, "ridge", "vs_rw", "dm")$note, "not run")
+  html <- as.character(htmltools::renderTags(.ismi_app_ui())$html)
+  expect_true(grepl("Adaptive lasso (extension, slower)", html, fixed = TRUE))
+  expect_true(grepl("Giacomini-White", html, fixed = TRUE))
+})

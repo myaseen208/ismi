@@ -6,16 +6,21 @@
 \usage{
 ismi_oos_table(
   oos,
-  method = c("ols", "ridge"),
-  what = c("vs_without", "vs_rw")
+  method = c("ols", "ridge", "alasso"),
+  what = c("vs_without", "vs_rw"),
+  test = c("dm", "gw")
 )
 }
 \arguments{
 \item{oos}{the result of \code{\link{ismi_oos_compare}} (or the \code{oos} element of \code{\link{ismi_evaluate}}).}
 
-\item{method}{\code{"ols"} or \code{"ridge"}.}
+\item{method}{\code{"ols"}, \code{"ridge"} or \code{"alasso"} (the adaptive lasso extension).}
 
-\item{what}{for ridge: \code{"vs_without"} (Panel A) or \code{"vs_rw"} (Panel B, against the random walk).}
+\item{what}{for ridge and adaptive lasso: \code{"vs_without"} (Panel A) or \code{"vs_rw"} (Panel B, against the
+random walk).}
+
+\item{test}{the p values behind the stars: \code{"dm"} (Diebold-Mariano, as in the paper) or \code{"gw"}
+(Giacomini-White).}
 }
 \value{
 A \code{data.table}.
@@ -35,12 +40,14 @@ oos <-
     , n       = 100
     , stat    = c(0.95, 0.9)
     , p       = c(0.2, 0.04)
+    , p_gw    = c(0.3, 0.02)
     , stat_rw = NA
     , p_rw    = NA
     )
 ismi_oos_table(
     oos    = oos
-  , method = c("ols", "ridge")[1]
+  , method = c("ols", "ridge", "alasso")[1]
   , what   = c("vs_without", "vs_rw")[1]
+  , test   = c("dm", "gw")[1]
   )
 }

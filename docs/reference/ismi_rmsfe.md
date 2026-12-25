@@ -8,7 +8,7 @@ loss differences \\d_t = e\_{1,t}^2 - e\_{0,t}^2\\, \$\$\mathrm{DM} =
 2\sum\_{j=1}^{h-1}\Bigl(1 - \frac{j}{h}\Bigr)\hat\gamma_j,\$\$ a
 Bartlett long-run variance with \\h - 1\\ lags (\\h\\-step forecasts
 overlap), and a two-sided normal p value. A negative statistic favours
-the first forecast.
+the first forecast; identical forecasts give a statistic of 0 and p = 1.
 
 ## Usage
 

@@ -15,7 +15,9 @@ ismi_oos_compare(
   start = NULL,
   method = c("ols", "ridge"),
   grid = 10^seq(-4, 4, length.out = 25),
-  n_val = 60L
+  n_val = 60L,
+  gw = c("conditional", "unconditional"),
+  alasso = list()
 )
 }
 \arguments{
@@ -35,14 +37,20 @@ ismi_oos_compare(
 
 \item{start}{the first estimation date (default the first complete row).}
 
-\item{method}{\code{"ols"}, \code{"ridge"} or both.}
+\item{method}{any of \code{"ols"}, \code{"ridge"} and \code{"alasso"}.}
 
 \item{grid, n_val}{see \code{\link{ismi_ridge_paths}}.}
+
+\item{gw}{the Giacomini-White test: \code{"conditional"} or \code{"unconditional"}.}
+
+\item{alasso}{settings of \code{\link{ismi_alasso_paths}}: a list with any of \code{n_lambda},
+\code{lambda_min_ratio}, \code{gamma}, \code{ridge_first}.}
 }
 \value{
 A \code{data.table}: \code{method}, \code{n_init}, \code{lags}, \code{h}, \code{first} (first forecast
-  date), \code{n} (forecasts), \code{stat} (OLS ratio or ridge percentage change), \code{p}, and for ridge
-  \code{stat_rw}, \code{p_rw} (against the random walk).
+  date), \code{n} (forecasts), \code{stat} (OLS ratio or ridge and adaptive lasso percentage change), \code{p}
+  (Diebold-Mariano), \code{p_gw} (Giacomini-White), for ridge and adaptive lasso \code{stat_rw}, \code{p_rw},
+  \code{p_gw_rw} (against the random walk), and for adaptive lasso \code{sel}.
 }
 \description{
 Expanding-window forecasts of \code{target} \eqn{h}{h} periods ahead from the baseline predictors \code{base_vars}
@@ -53,9 +61,13 @@ Expanding-window forecasts of \code{target} \eqn{h}{h} periods ahead from the ba
     with / RMSFE without} (\code{\link{ismi_oos_ols}});
   \item \code{"ridge"} (Table 3): the percentage change \eqn{100(\mathrm{RMSFE}_{\mathrm{with}} /
     \mathrm{RMSFE}_{\mathrm{without}} - 1)}{100 (RMSFE with / RMSFE without - 1)} of ridge forecasts with a
-    recursively chosen penalty (\code{\link{ismi_ridge_paths}}), and the same against the random walk (Panel B).
+    recursively chosen penalty (\code{\link{ismi_ridge_paths}}), and the same against the random walk (Panel B);
+  \item \code{"alasso"} (an extension, not in the paper): the same percentage changes for adaptive lasso forecasts
+    (\code{\link{ismi_alasso_paths}}), with \code{sel}, the share of forecast dates at which the chosen model keeps
+    the index.
 }
-Each comparison has a Diebold-Mariano p value (\code{\link{ismi_dm_test}}). For one horizon and lag order, the
+Each comparison has a Diebold-Mariano p value (\code{\link{ismi_dm_test}}), as in the paper, and a
+Giacomini-White p value (\code{\link{ismi_gw_test}}; an extension). For one horizon and lag order, the
 forecasts of all initial windows come from one pass (the windows differ only in the first forecast date), so the
 comparisons of a column use the same forecasts. A specification with at least as many parameters as the initial
 window is skipped.
@@ -74,9 +86,11 @@ o <-
     , lags      = 0
     , n_init    = c(60, 120)
     , start     = "1969-01-01"
-    , method    = c("ols", "ridge")
+    , method    = c("ols", "ridge", "alasso")
     , grid      = 10^seq(-4, 4, length.out = 25)
     , n_val     = 60
+    , gw        = c("conditional", "unconditional")[1]
+    , alasso    = list(n_lambda = 25, gamma = 1)
     )
 o
 }

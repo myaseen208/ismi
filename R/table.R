@@ -13,7 +13,9 @@
 #'   \item an index from \code{\link{ismi}}: \code{component = "index"} (default; date, \eqn{S^+_t}{S+},
 #'     \eqn{S^-_t}{S-} and the index), \code{"summary"} or \code{"runs"} (\code{\link{ismi_run_shares}});
 #'   \item an evaluation from \code{\link{ismi_evaluate}}: \code{"insample"} (default; the regression table),
-#'     \code{"ols"}, \code{"ridge"}, \code{"ridge_rw"} (\code{\link{ismi_oos_table}}) or \code{"lp"};
+#'     \code{"ols"}, \code{"ridge"}, \code{"ridge_rw"}, \code{"alasso"}, \code{"alasso_rw"}
+#'     (\code{\link{ismi_oos_table}}) or \code{"lp"};
+#'   \item a bootstrap from \code{\link{ismi_block_bootstrap}}: its table of intervals;
 #'   \item a regression table from \code{\link{ismi_reg_table}}, a data frame, a \code{data.table} or a matrix:
 #'     itself.
 #' }
@@ -120,16 +122,20 @@ ismi_table <- function(x, columns = NULL, digits = 3L, caption = NULL, col_names
     return(as.data.frame(d, check.names = FALSE))
   }
   if (inherits(x, "ismi_eval")) {
-    w <- pick(c("insample", "ols", "ridge", "ridge_rw", "lp"))
+    w <- pick(c("insample", "ols", "ridge", "ridge_rw", "alasso", "alasso_rw", "lp"))
+    has <- function(m) !is.null(x$oos) && any(x$oos$method == m)
     d <- switch(w,
       insample = if (is.null(x$insample)) NULL else x$insample$table,
       ols = if (is.null(x$oos) || !any(x$oos$method == "ols")) NULL else ismi_oos_table(x$oos, "ols"),
       ridge = if (is.null(x$oos) || !any(x$oos$method == "ridge")) NULL else ismi_oos_table(x$oos, "ridge", "vs_without"),
       ridge_rw = if (is.null(x$oos) || !any(x$oos$method == "ridge")) NULL else ismi_oos_table(x$oos, "ridge", "vs_rw"),
+      alasso = if (has("alasso")) ismi_oos_table(x$oos, "alasso", "vs_without") else NULL,
+      alasso_rw = if (has("alasso")) ismi_oos_table(x$oos, "alasso", "vs_rw") else NULL,
       lp = x$lp)
     if (is.null(d)) .ismi_stop("ismi_table", "the evaluation has no part \"", w, "\"; run ismi_evaluate() with it.")
     return(.ismi_matrix_df(d))
   }
+  if (inherits(x, "ismi_boot")) return(.ismi_matrix_df(x$table))
   .ismi_matrix_df(x)
 }
 

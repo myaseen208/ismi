@@ -51,7 +51,9 @@ Which table of a result is used:
   \item an index from \code{\link{ismi}}: \code{component = "index"} (default; date, \eqn{S^+_t}{S+},
     \eqn{S^-_t}{S-} and the index), \code{"summary"} or \code{"runs"} (\code{\link{ismi_run_shares}});
   \item an evaluation from \code{\link{ismi_evaluate}}: \code{"insample"} (default; the regression table),
-    \code{"ols"}, \code{"ridge"}, \code{"ridge_rw"} (\code{\link{ismi_oos_table}}) or \code{"lp"};
+    \code{"ols"}, \code{"ridge"}, \code{"ridge_rw"}, \code{"alasso"}, \code{"alasso_rw"}
+    (\code{\link{ismi_oos_table}}) or \code{"lp"};
+  \item a bootstrap from \code{\link{ismi_block_bootstrap}}: its table of intervals;
   \item a regression table from \code{\link{ismi_reg_table}}, a data frame, a \code{data.table} or a matrix:
     itself.
 }

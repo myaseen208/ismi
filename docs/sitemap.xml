@@ -16,12 +16,14 @@
 <url><loc>https://myaseen208.com/ismi/reference/ismi-package.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_aggregate.html</loc></url>
+<url><loc>https://myaseen208.com/ismi/reference/ismi_alasso_paths.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_align_series.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_app.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_ar2.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_bea_matrix.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_bea_table.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_benchmarks.html</loc></url>
+<url><loc>https://myaseen208.com/ismi/reference/ismi_block_bootstrap.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_by_group.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_combine_series.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_control_recipe.html</loc></url>
@@ -29,6 +31,7 @@
 <url><loc>https://myaseen208.com/ismi/reference/ismi_evaluate.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_fetch_fred.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_fred.html</loc></url>
+<url><loc>https://myaseen208.com/ismi/reference/ismi_gw_test.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_infer_hierarchy.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_inflation.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_insample.html</loc></url>
@@ -37,6 +40,8 @@
 <url><loc>https://myaseen208.com/ismi/reference/ismi_make_controls.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_momentum.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_ols.html</loc></url>
+<url><loc>https://myaseen208.com/ismi/reference/ismi_oos_average.html</loc></url>
+<url><loc>https://myaseen208.com/ismi/reference/ismi_oos_bootstrap.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_oos_compare.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_oos_ols.html</loc></url>
 <url><loc>https://myaseen208.com/ismi/reference/ismi_oos_table.html</loc></url>

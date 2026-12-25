@@ -172,7 +172,7 @@ test_that("the forecasting pipeline runs on simulated data and the DM test behav
   expect_equal(sort(cmp$method), c("ols", "ridge"))
   expect_equal(nrow(ismi_oos_table(cmp, "ridge", "vs_rw")), 1L)
   e <- rnorm(50)
-  expect_true(is.nan(unname(ismi_dm_test(e, e + 0, 1)["stat"])))
+  expect_equal(unname(ismi_dm_test(e, e + 0, 1)), c(0, 1))
   expect_lt(ismi_dm_test(e * 0.5, e, 12)["stat"], 0)
 })
 

@@ -20,7 +20,7 @@ ismi_evaluate(
   oos_init = NULL,
   oos_start = NULL,
   ridge_n_val = NULL,
-  parts = c("insample", "lp", "ols", "ridge"),
+  parts = c("insample", "lp", "ols", "ridge", "alasso"),
   start = NULL,
   end = NULL
 )
@@ -50,8 +50,8 @@ ismi_evaluate(
 \item{ridge_n_val}{the minimum estimation pairs for ridge validation forecasts (60 months in the paper; lower it for
 short samples).}
 
-\item{parts}{the tests to run: any of \code{"insample"}, \code{"lp"}, \code{"ols"}, \code{"ridge"} (ridge is the
-slowest).}
+\item{parts}{the tests to run: any of \code{"insample"}, \code{"lp"}, \code{"ols"}, \code{"ridge"} and
+\code{"alasso"} (ridge and adaptive lasso are the slowest; adaptive lasso is not run by default).}
 
 \item{start, end}{the sample of the in-sample tests.}
 
@@ -68,8 +68,12 @@ Runs the tests of the paper for any country, target and set of controls:
     three years ahead on current inflation and the index (or its two shares), with and without the controls,
     Newey-West errors with \eqn{h - 1}{h - 1} lags, each horizon on a common sample;
   \item local projections of the price level on index surprises (Figure 2, \code{\link{ismi_lp_price}});
-  \item out-of-sample OLS and ridge comparisons (Tables 2-3, \code{\link{ismi_oos_compare}}).
+  \item out-of-sample OLS and ridge comparisons (Tables 2-3, \code{\link{ismi_oos_compare}}), and on request the
+    adaptive lasso extension (\code{"alasso"}).
 }
+The bootstrap checks of the paper are separate functions, because they take longer:
+\code{\link{ismi_block_bootstrap}} (footnote 16), \code{\link{ismi_oos_bootstrap}} (footnote 20) and
+\code{\link{ismi_oos_average}} (Table A7).
 Defaults scale with the frequency (\eqn{m}{m} periods per year): horizons \eqn{m, 2m, 3m}{m, 2m, 3m}, local
 projections to five years with \eqn{m}{m} lags, out-of-sample horizons from one to three years, initial windows of
 10, 15 and 20 years, and ridge validation from five years.

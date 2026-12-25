@@ -15,8 +15,12 @@ horizons, lag order in lags and initial window in n_init:
 &quot;ols&quot; (Table 2): the ratio \(\mathrm{RMSFE}_{\mathrm{with}}/\mathrm{RMSFE}_{\mathrm{without}}\) (ismi_oos_ols);
 &quot;ridge&quot; (Table 3): the percentage change \(100(\mathrm{RMSFE}_{\mathrm{with}} /
     \mathrm{RMSFE}_{\mathrm{without}} - 1)\) of ridge forecasts with a
-    recursively chosen penalty (ismi_ridge_paths), and the same against the random walk (Panel B).
-Each comparison has a Diebold-Mariano p value (ismi_dm_test). For one horizon and lag order, the
+    recursively chosen penalty (ismi_ridge_paths), and the same against the random walk (Panel B);
+&quot;alasso&quot; (an extension, not in the paper): the same percentage changes for adaptive lasso forecasts
+    (ismi_alasso_paths), with sel, the share of forecast dates at which the chosen model keeps
+    the index.
+Each comparison has a Diebold-Mariano p value (ismi_dm_test), as in the paper, and a
+Giacomini-White p value (ismi_gw_test; an extension). For one horizon and lag order, the
 forecasts of all initial windows come from one pass (the windows differ only in the first forecast date), so the
 comparisons of a column use the same forecasts. A specification with at least as many parameters as the initial
 window is skipped."><meta property="og:description" content="Expanding-window forecasts of target \(h\) periods ahead from the baseline predictors base_vars
@@ -25,8 +29,12 @@ horizons, lag order in lags and initial window in n_init:
 &quot;ols&quot; (Table 2): the ratio \(\mathrm{RMSFE}_{\mathrm{with}}/\mathrm{RMSFE}_{\mathrm{without}}\) (ismi_oos_ols);
 &quot;ridge&quot; (Table 3): the percentage change \(100(\mathrm{RMSFE}_{\mathrm{with}} /
     \mathrm{RMSFE}_{\mathrm{without}} - 1)\) of ridge forecasts with a
-    recursively chosen penalty (ismi_ridge_paths), and the same against the random walk (Panel B).
-Each comparison has a Diebold-Mariano p value (ismi_dm_test). For one horizon and lag order, the
+    recursively chosen penalty (ismi_ridge_paths), and the same against the random walk (Panel B);
+&quot;alasso&quot; (an extension, not in the paper): the same percentage changes for adaptive lasso forecasts
+    (ismi_alasso_paths), with sel, the share of forecast dates at which the chosen model keeps
+    the index.
+Each comparison has a Diebold-Mariano p value (ismi_dm_test), as in the paper, and a
+Giacomini-White p value (ismi_gw_test; an extension). For one horizon and lag order, the
 forecasts of all initial windows come from one pass (the windows differ only in the first forecast date), so the
 comparisons of a column use the same forecasts. A specification with at least as many parameters as the initial
 window is skipped."></head><body>
@@ -86,8 +94,12 @@ window is skipped."></head><body>
 <code>horizons</code>, lag order in <code>lags</code> and initial window in <code>n_init</code>:</p><ul><li><p><code>"ols"</code> (Table 2): the ratio \(\mathrm{RMSFE}_{\mathrm{with}}/\mathrm{RMSFE}_{\mathrm{without}}\) (<code><a href="ismi_oos_ols.html">ismi_oos_ols</a></code>);</p></li>
 <li><p><code>"ridge"</code> (Table 3): the percentage change \(100(\mathrm{RMSFE}_{\mathrm{with}} /
     \mathrm{RMSFE}_{\mathrm{without}} - 1)\) of ridge forecasts with a
-    recursively chosen penalty (<code><a href="ismi_ridge_paths.html">ismi_ridge_paths</a></code>), and the same against the random walk (Panel B).</p></li>
-</ul><p>Each comparison has a Diebold-Mariano p value (<code><a href="ismi_rmsfe.html">ismi_dm_test</a></code>). For one horizon and lag order, the
+    recursively chosen penalty (<code><a href="ismi_ridge_paths.html">ismi_ridge_paths</a></code>), and the same against the random walk (Panel B);</p></li>
+<li><p><code>"alasso"</code> (an extension, not in the paper): the same percentage changes for adaptive lasso forecasts
+    (<code><a href="ismi_alasso_paths.html">ismi_alasso_paths</a></code>), with <code>sel</code>, the share of forecast dates at which the chosen model keeps
+    the index.</p></li>
+</ul><p>Each comparison has a Diebold-Mariano p value (<code><a href="ismi_rmsfe.html">ismi_dm_test</a></code>), as in the paper, and a
+Giacomini-White p value (<code><a href="ismi_gw_test.html">ismi_gw_test</a></code>; an extension). For one horizon and lag order, the
 forecasts of all initial windows come from one pass (the windows differ only in the first forecast date), so the
 comparisons of a column use the same forecasts. A specification with at least as many parameters as the initial
 window is skipped.</p>
@@ -106,7 +118,9 @@ window is skipped.</p>
 <span>  start <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  method <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ols"</span>, <span class="st">"ridge"</span><span class="op">)</span>,</span>
 <span>  grid <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span>, length.out <span class="op">=</span> <span class="fl">25</span><span class="op">)</span>,</span>
-<span>  n_val <span class="op">=</span> <span class="fl">60L</span></span>
+<span>  n_val <span class="op">=</span> <span class="fl">60L</span>,</span>
+<span>  gw <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"conditional"</span>, <span class="st">"unconditional"</span><span class="op">)</span>,</span>
+<span>  alasso <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -147,18 +161,28 @@ window is skipped.</p>
 
 
 <dt id="arg-method">method<a class="anchor" aria-label="anchor" href="#arg-method"></a></dt>
-<dd><p><code>"ols"</code>, <code>"ridge"</code> or both.</p></dd>
+<dd><p>any of <code>"ols"</code>, <code>"ridge"</code> and <code>"alasso"</code>.</p></dd>
 
 
 <dt id="arg-grid-n-val">grid, n_val<a class="anchor" aria-label="anchor" href="#arg-grid-n-val"></a></dt>
 <dd><p>see <code><a href="ismi_ridge_paths.html">ismi_ridge_paths</a></code>.</p></dd>
 
+
+<dt id="arg-gw">gw<a class="anchor" aria-label="anchor" href="#arg-gw"></a></dt>
+<dd><p>the Giacomini-White test: <code>"conditional"</code> or <code>"unconditional"</code>.</p></dd>
+
+
+<dt id="arg-alasso">alasso<a class="anchor" aria-label="anchor" href="#arg-alasso"></a></dt>
+<dd><p>settings of <code><a href="ismi_alasso_paths.html">ismi_alasso_paths</a></code>: a list with any of <code>n_lambda</code>,
+<code>lambda_min_ratio</code>, <code>gamma</code>, <code>ridge_first</code>.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A <code>data.table</code>: <code>method</code>, <code>n_init</code>, <code>lags</code>, <code>h</code>, <code>first</code> (first forecast
-  date), <code>n</code> (forecasts), <code>stat</code> (OLS ratio or ridge percentage change), <code>p</code>, and for ridge
-  <code>stat_rw</code>, <code>p_rw</code> (against the random walk).</p>
+  date), <code>n</code> (forecasts), <code>stat</code> (OLS ratio or ridge and adaptive lasso percentage change), <code>p</code>
+  (Diebold-Mariano), <code>p_gw</code> (Giacomini-White), for ridge and adaptive lasso <code>stat_rw</code>, <code>p_rw</code>,
+  <code>p_gw_rw</code> (against the random walk), and for adaptive lasso <code>sel</code>.</p>
     </div>
 
     <div class="section level2">
@@ -176,31 +200,41 @@ window is skipped.</p>
 <span class="r-in"><span>    , lags      <span class="op">=</span> <span class="fl">0</span></span></span>
 <span class="r-in"><span>    , n_init    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">60</span>, <span class="fl">120</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    , start     <span class="op">=</span> <span class="st">"1969-01-01"</span></span></span>
-<span class="r-in"><span>    , method    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ols"</span>, <span class="st">"ridge"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>    , method    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ols"</span>, <span class="st">"ridge"</span>, <span class="st">"alasso"</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    , grid      <span class="op">=</span> <span class="fl">10</span><span class="op">^</span><span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="op">-</span><span class="fl">4</span>, <span class="fl">4</span>, length.out <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    , n_val     <span class="op">=</span> <span class="fl">60</span></span></span>
+<span class="r-in"><span>    , gw        <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"conditional"</span>, <span class="st">"unconditional"</span><span class="op">)</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span></span></span>
+<span class="r-in"><span>    , alasso    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n_lambda <span class="op">=</span> <span class="fl">25</span>, gamma <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></span>
 <span class="r-in"><span>    <span class="op">)</span></span></span>
 <span class="r-in"><span><span class="va">o</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    method n_init  lags     h      first     n        stat          p   stat_rw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    &lt;char&gt;  &lt;int&gt; &lt;int&gt; &lt;int&gt;     &lt;Date&gt; &lt;int&gt;       &lt;num&gt;      &lt;num&gt;     &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:    ols     60     0    12 1974-12-01   157  0.93597769 0.04428052        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2:  ridge     60     0    12 1974-12-01   157  1.86710828 0.31226038  9.692948</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:    ols    120     0    12 1979-12-01    97  0.95582376 0.28508810        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4:  ridge    120     0    12 1979-12-01    97  2.72950332 0.27095655 15.198560</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5:    ols     60     0    24 1975-12-01   133  0.98479213 0.14907791        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6:  ridge     60     0    24 1975-12-01   133 -0.46698750 0.56090635 37.924367</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7:    ols    120     0    24 1980-12-01    73  0.98989136 0.37474031        NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8:  ridge    120     0    24 1980-12-01    73  0.05591171 0.95005842 49.032791</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>          p_rw</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>         &lt;num&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1:         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2: 0.23259356</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3:         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4: 0.18383501</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 5:         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 6: 0.08903079</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 7:         NA</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 8: 0.05025497</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     method n_init  lags     h      first     n        stat          p</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     &lt;char&gt;  &lt;int&gt; &lt;int&gt; &lt;int&gt;     &lt;Date&gt; &lt;int&gt;       &lt;num&gt;      &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1:    ols     60     0    12 1974-12-01   157  0.93597769 0.04428052</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  2:  ridge     60     0    12 1974-12-01   157  1.86710828 0.31226038</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3: alasso     60     0    12 1974-12-01   157 -0.12938356 0.93731771</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4:    ols    120     0    12 1979-12-01    97  0.95582376 0.28508810</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  5:  ridge    120     0    12 1979-12-01    97  2.72950332 0.27095655</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  6: alasso    120     0    12 1979-12-01    97  1.18423739 0.48257087</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7:    ols     60     0    24 1975-12-01   133  0.98479213 0.14907791</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  8:  ridge     60     0    24 1975-12-01   133 -0.46698750 0.56090635</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  9: alasso     60     0    24 1975-12-01   133 -0.67027983 0.34813420</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10:    ols    120     0    24 1980-12-01    73  0.98989136 0.37474031</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11:  ridge    120     0    24 1980-12-01    73  0.05591171 0.95005842</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12: alasso    120     0    24 1980-12-01    73  0.27116629 0.55120143</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>            p_gw    stat_rw       p_rw   p_gw_rw        sel</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>           &lt;num&gt;      &lt;num&gt;      &lt;num&gt;     &lt;num&gt;      &lt;num&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  1: 0.006984113         NA         NA        NA         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  2: 0.582963206  9.6929482 0.23259356 0.4799228         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  3: 0.113265751 -1.4356138 0.78897106 0.9352938 0.03821656</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  4: 0.066715427         NA         NA        NA         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  5: 0.524940393 15.1985601 0.18383501 0.4022388         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  6: 0.056206822  0.1343719 0.98616034 0.8526512 0.06185567</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  7: 0.061998382         NA         NA        NA         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  8: 0.717792164 37.9243670 0.08903079 0.1884628         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>  9: 0.387479331  1.8942829 0.76535071 0.3541528 0.31578947</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10: 0.002829434         NA         NA        NA         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 11: 0.828354528 49.0327910 0.05025497 0.1311447         NA</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 12:          NA -2.4916034 0.75770405 0.2628374 0.13698630</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

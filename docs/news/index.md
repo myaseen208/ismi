@@ -19,8 +19,13 @@ First release.
   ([`ismi_weights()`](https://myaseen208.com/ismi/reference/ismi_weights.md)).
   The defaults reproduce the paper.
 - The benchmarks are fitted in compiled code (Rcpp), in parallel over
-  categories (OpenMP; `options(ismi.threads = )`); the US panel of the
-  paper takes a fraction of a second.
+  categories (OpenMP; `options(ismi.threads = )`). Rolling and expanding
+  windows are updated by adding the new month and dropping the oldest,
+  so a step costs the same whatever the window length; the US panel of
+  the paper takes under a tenth of a second.
+- The out-of-sample least-squares forecasts run in C++, and the
+  bootstrap of footnote 20 fits all its draws in one pass per model (one
+  factorization per date for every draw).
 - The residuals of every window are kept, so
   [`ismi_variant()`](https://myaseen208.com/ismi/reference/ismi_variant.md),
   [`ismi_by_group()`](https://myaseen208.com/ismi/reference/ismi_by_group.md)
@@ -43,6 +48,35 @@ First release.
   [`ismi_oos_table()`](https://myaseen208.com/ismi/reference/ismi_oos_table.md)).
   [`ismi_interpret()`](https://myaseen208.com/ismi/reference/ismi_interpret.md)
   puts an index or an evaluation in sentences.
+- The robustness checks of the paper:
+  [`ismi_block_bootstrap()`](https://myaseen208.com/ismi/reference/ismi_block_bootstrap.md)
+  re-estimates every category model with random block weights, rebuilds
+  the index and gives basic and percentile intervals for its in-sample
+  coefficient (footnote 16; the benchmark fits accept time weights in
+  the compiled code for this);
+  [`ismi_oos_bootstrap()`](https://myaseen208.com/ismi/reference/ismi_oos_bootstrap.md)
+  gives bootstrap p values for the out-of-sample least-squares gains
+  from data simulated under the model without the index (footnote 20);
+  [`ismi_oos_average()`](https://myaseen208.com/ismi/reference/ismi_oos_average.md)
+  averages the RMSFE changes over lag orders with delta-method tests
+  (Table A7).
+- Two extensions that are not in the paper, labelled as such everywhere:
+  adaptive lasso forecasts with a recursively chosen penalty and the
+  share of dates at which the index is kept
+  ([`ismi_alasso_paths()`](https://myaseen208.com/ismi/reference/ismi_alasso_paths.md),
+  [`ismi_alasso_select()`](https://myaseen208.com/ismi/reference/ismi_alasso_paths.md),
+  `method = "alasso"` in
+  [`ismi_oos_compare()`](https://myaseen208.com/ismi/reference/ismi_oos_compare.md),
+  [`ismi_oos_average()`](https://myaseen208.com/ismi/reference/ismi_oos_average.md)
+  and
+  [`ismi_evaluate()`](https://myaseen208.com/ismi/reference/ismi_evaluate.md);
+  coordinate descent in C++), and the Giacomini-White test of
+  conditional predictive ability
+  ([`ismi_gw_test()`](https://myaseen208.com/ismi/reference/ismi_gw_test.md);
+  columns `p_gw` and `p_gw_rw` of
+  [`ismi_oos_compare()`](https://myaseen208.com/ismi/reference/ismi_oos_compare.md),
+  `test = "gw"` in
+  [`ismi_oos_table()`](https://myaseen208.com/ismi/reference/ismi_oos_table.md)).
 - Theory: exact probabilities of runs of same-signed Gaussian AR(1)
   shocks for any run length
   ([`ismi_run_probability()`](https://myaseen208.com/ismi/reference/ismi_run_probability.md)),

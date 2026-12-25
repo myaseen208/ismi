@@ -14,7 +14,11 @@ in-sample forecast regressions (Table 1, ismi_insample): year-over-year inflatio
     three years ahead on current inflation and the index (or its two shares), with and without the controls,
     Newey-West errors with \(h - 1\) lags, each horizon on a common sample;
 local projections of the price level on index surprises (Figure 2, ismi_lp_price);
-out-of-sample OLS and ridge comparisons (Tables 2-3, ismi_oos_compare).
+out-of-sample OLS and ridge comparisons (Tables 2-3, ismi_oos_compare), and on request the
+    adaptive lasso extension (&quot;alasso&quot;).
+The bootstrap checks of the paper are separate functions, because they take longer:
+ismi_block_bootstrap (footnote 16), ismi_oos_bootstrap (footnote 20) and
+ismi_oos_average (Table A7).
 Defaults scale with the frequency (\(m\) periods per year): horizons \(m, 2m, 3m\), local
 projections to five years with \(m\) lags, out-of-sample horizons from one to three years, initial windows of
 10, 15 and 20 years, and ridge validation from five years."><meta property="og:description" content="Runs the tests of the paper for any country, target and set of controls:
@@ -22,7 +26,11 @@ in-sample forecast regressions (Table 1, ismi_insample): year-over-year inflatio
     three years ahead on current inflation and the index (or its two shares), with and without the controls,
     Newey-West errors with \(h - 1\) lags, each horizon on a common sample;
 local projections of the price level on index surprises (Figure 2, ismi_lp_price);
-out-of-sample OLS and ridge comparisons (Tables 2-3, ismi_oos_compare).
+out-of-sample OLS and ridge comparisons (Tables 2-3, ismi_oos_compare), and on request the
+    adaptive lasso extension (&quot;alasso&quot;).
+The bootstrap checks of the paper are separate functions, because they take longer:
+ismi_block_bootstrap (footnote 16), ismi_oos_bootstrap (footnote 20) and
+ismi_oos_average (Table A7).
 Defaults scale with the frequency (\(m\) periods per year): horizons \(m, 2m, 3m\), local
 projections to five years with \(m\) lags, out-of-sample horizons from one to three years, initial windows of
 10, 15 and 20 years, and ridge validation from five years."></head><body>
@@ -81,8 +89,12 @@ projections to five years with \(m\) lags, out-of-sample horizons from one to th
     three years ahead on current inflation and the index (or its two shares), with and without the controls,
     Newey-West errors with \(h - 1\) lags, each horizon on a common sample;</p></li>
 <li><p>local projections of the price level on index surprises (Figure 2, <code><a href="ismi_lp_price.html">ismi_lp_price</a></code>);</p></li>
-<li><p>out-of-sample OLS and ridge comparisons (Tables 2-3, <code><a href="ismi_oos_compare.html">ismi_oos_compare</a></code>).</p></li>
-</ul><p>Defaults scale with the frequency (\(m\) periods per year): horizons \(m, 2m, 3m\), local
+<li><p>out-of-sample OLS and ridge comparisons (Tables 2-3, <code><a href="ismi_oos_compare.html">ismi_oos_compare</a></code>), and on request the
+    adaptive lasso extension (<code>"alasso"</code>).</p></li>
+</ul><p>The bootstrap checks of the paper are separate functions, because they take longer:
+<code><a href="ismi_block_bootstrap.html">ismi_block_bootstrap</a></code> (footnote 16), <code><a href="ismi_oos_bootstrap.html">ismi_oos_bootstrap</a></code> (footnote 20) and
+<code><a href="ismi_oos_average.html">ismi_oos_average</a></code> (Table A7).
+Defaults scale with the frequency (\(m\) periods per year): horizons \(m, 2m, 3m\), local
 projections to five years with \(m\) lags, out-of-sample horizons from one to three years, initial windows of
 10, 15 and 20 years, and ridge validation from five years.</p>
     </div>
@@ -104,7 +116,7 @@ projections to five years with \(m\) lags, out-of-sample horizons from one to th
 <span>  oos_init <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  oos_start <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  ridge_n_val <span class="op">=</span> <span class="cn">NULL</span>,</span>
-<span>  parts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"insample"</span>, <span class="st">"lp"</span>, <span class="st">"ols"</span>, <span class="st">"ridge"</span><span class="op">)</span>,</span>
+<span>  parts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"insample"</span>, <span class="st">"lp"</span>, <span class="st">"ols"</span>, <span class="st">"ridge"</span>, <span class="st">"alasso"</span><span class="op">)</span>,</span>
 <span>  start <span class="op">=</span> <span class="cn">NULL</span>,</span>
 <span>  end <span class="op">=</span> <span class="cn">NULL</span></span>
 <span><span class="op">)</span></span>
@@ -160,8 +172,8 @@ short samples).</p></dd>
 
 
 <dt id="arg-parts">parts<a class="anchor" aria-label="anchor" href="#arg-parts"></a></dt>
-<dd><p>the tests to run: any of <code>"insample"</code>, <code>"lp"</code>, <code>"ols"</code>, <code>"ridge"</code> (ridge is the
-slowest).</p></dd>
+<dd><p>the tests to run: any of <code>"insample"</code>, <code>"lp"</code>, <code>"ols"</code>, <code>"ridge"</code> and
+<code>"alasso"</code> (ridge and adaptive lasso are the slowest; adaptive lasso is not run by default).</p></dd>
 
 
 <dt id="arg-start-end">start, end<a class="anchor" aria-label="anchor" href="#arg-start-end"></a></dt>

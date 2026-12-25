@@ -11,8 +11,9 @@ rows, horizons in the columns, with `**` for p \< 0.05 and `*` for p \<
 ``` r
 ismi_oos_table(
   oos,
-  method = c("ols", "ridge"),
-  what = c("vs_without", "vs_rw")
+  method = c("ols", "ridge", "alasso"),
+  what = c("vs_without", "vs_rw"),
+  test = c("dm", "gw")
 )
 ```
 
@@ -27,12 +28,17 @@ ismi_oos_table(
 
 - method:
 
-  `"ols"` or `"ridge"`.
+  `"ols"`, `"ridge"` or `"alasso"` (the adaptive lasso extension).
 
 - what:
 
-  for ridge: `"vs_without"` (Panel A) or `"vs_rw"` (Panel B, against the
-  random walk).
+  for ridge and adaptive lasso: `"vs_without"` (Panel A) or `"vs_rw"`
+  (Panel B, against the random walk).
+
+- test:
+
+  the p values behind the stars: `"dm"` (Diebold-Mariano, as in the
+  paper) or `"gw"` (Giacomini-White).
 
 ## Value
 
@@ -51,13 +57,15 @@ oos <-
     , n       = 100
     , stat    = c(0.95, 0.9)
     , p       = c(0.2, 0.04)
+    , p_gw    = c(0.3, 0.02)
     , stat_rw = NA
     , p_rw    = NA
     )
 ismi_oos_table(
     oos    = oos
-  , method = c("ols", "ridge")[1]
+  , method = c("ols", "ridge", "alasso")[1]
   , what   = c("vs_without", "vs_rw")[1]
+  , test   = c("dm", "gw")[1]
   )
 #> Key: <n_init, lags>
 #>    n_init  lags h = 12  h = 24

@@ -93,6 +93,32 @@ in the paper.
   [`ismi_dm_test()`](https://myaseen208.com/ismi/reference/ismi_rmsfe.md)
   : Forecast errors: RMSFE and the Diebold-Mariano test
 
+## Robustness checks of the paper
+
+The bootstrap of footnote 16, the null-model bootstrap of footnote 20
+and the averages of Table A7.
+
+- [`ismi_block_bootstrap()`](https://myaseen208.com/ismi/reference/ismi_block_bootstrap.md)
+  [`print(`*`<ismi_boot>`*`)`](https://myaseen208.com/ismi/reference/ismi_block_bootstrap.md)
+  : Block-weighted bootstrap of the in-sample coefficients (footnote 16)
+- [`ismi_oos_bootstrap()`](https://myaseen208.com/ismi/reference/ismi_oos_bootstrap.md)
+  : Bootstrap p values for the out-of-sample OLS gains (footnote 20)
+- [`ismi_oos_average()`](https://myaseen208.com/ismi/reference/ismi_oos_average.md)
+  : Average RMSFE change across lag orders with delta-method tests
+  (Table A7)
+
+## Extensions beyond the paper
+
+Not in Lansing and Shapiro (2026); other ways to ask the same
+out-of-sample question.
+
+- [`ismi_alasso_paths()`](https://myaseen208.com/ismi/reference/ismi_alasso_paths.md)
+  [`ismi_alasso_select()`](https://myaseen208.com/ismi/reference/ismi_alasso_paths.md)
+  : Adaptive lasso forecasts with a recursively chosen penalty
+  (extension)
+- [`ismi_gw_test()`](https://myaseen208.com/ismi/reference/ismi_gw_test.md)
+  : Giacomini-White test of equal predictive ability (extension)
+
 ## Theory and simulation
 
 - [`ismi_run_probability()`](https://myaseen208.com/ismi/reference/ismi_run_probability.md)

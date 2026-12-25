@@ -14,7 +14,7 @@ ismi_interpret(x, ...)
 
 \method{ismi_interpret}{ismi_eval}(x, ...)
 
-\method{format}{ismi_interpretation}(x, width = 100L, ...)
+\method{format}{ismi_interpretation}(x, width = getOption("width", 80L), ...)
 
 \method{print}{ismi_interpretation}(x, ...)
 }
@@ -23,7 +23,7 @@ ismi_interpret(x, ...)
 
 \item{...}{ignored.}
 
-\item{width}{the line width for wrapping.}
+\item{width}{the line width for wrapping (default: the console width, \code{getOption("width")}).}
 }
 \value{
 A list of class \code{"ismi_interpretation"}: \code{headline}, \code{findings}, \code{cautions},

@@ -7,7 +7,8 @@
 #' \deqn{\mathrm{DM} = \frac{\bar d}{\sqrt{\hat\Omega/n}}, \qquad \hat\Omega = \hat\gamma_0 + 2\sum_{j=1}^{h-1}\Bigl(1 -
 #' \frac{j}{h}\Bigr)\hat\gamma_j,}{DM = mean(d) / sqrt(Omega / n), Omega = gamma_0 + 2 sum_j (1 - j / h) gamma_j,}
 #' a Bartlett long-run variance with \eqn{h - 1}{h - 1} lags (\eqn{h}{h}-step forecasts overlap), and a two-sided
-#' normal p value. A negative statistic favours the first forecast.
+#' normal p value. A negative statistic favours the first forecast; identical forecasts give a statistic of 0 and
+#' p = 1.
 #' @param e forecast errors.
 #' @param e1,e0 forecast errors of the model and of the benchmark.
 #' @param h the forecast horizon.
@@ -34,6 +35,7 @@ ismi_dm_test <- function(e1, e0, h) {
   d <- d[!is.na(d)]
   n <- length(d)
   if (n < 3L) .ismi_stop("ismi_dm_test", "too few forecast errors.")
+  if (all(d == 0)) return(c(stat = 0, p = 1))
   u <- d - mean(d)
   L <- max(h - 1L, 0L)
   v <- sum(u^2) / n
@@ -50,10 +52,10 @@ ismi_dm_test <- function(e1, e0, h) {
 #' is estimated on the pairs \eqn{(Z_s, \pi_{s+h})}{(Z[s], pi[s + h])}, \eqn{s = s_0, \dots, u - h}{s = s0..u - h}, so
 #' every outcome used is observed at \eqn{u}{u}, and the forecast is \eqn{\hat\pi_{u+h|u} = \hat c + \hat\beta^\top
 #' Z_u}{pi-hat[u + h | u] = c-hat + beta-hat' Z[u]}. The estimation window expands one month at a time; the cross
-#' products are updated by one row per month instead of refitting, so the whole path costs about one fit. Rows with
-#' a missing value are skipped. While the window has fewer than twice as many pairs as coefficients (where the normal
-#' equations are poorly conditioned), or when it is rank deficient, the fit uses pivoted QR, with dropped coefficients
-#' set to zero.
+#' products are updated by one row per month instead of refitting (in C++), so the whole path costs about one fit.
+#' Rows with a missing value are skipped. The predictors are centred before the fit, and the normal equations are
+#' solved by a Cholesky factor that drops a column collinear with earlier ones (coefficient zero), as pivoted QR
+#' does.
 #' @param data a monthly data frame (one row per month, consecutive).
 #' @param Z the predictor matrix, aligned with \code{data} (see \code{\link{ismi_oos_design}}).
 #' @param h the horizon.
@@ -88,36 +90,24 @@ ismi_oos_ols <- function(data, Z, h, s0, n_min, t_last = nrow(data), target = "p
   y <- ismi_shift(D[[target]], -h)
   us <- (s0 + h - 1L + n_min):(t_last - h)
   if (us[1L] > t_last - h) .ismi_stop(fn, "no forecast dates: the sample is too short for n_min = ", n_min, ".")
-  k <- ncol(Z) + 1L
-  XtX <- matrix(0, k, k)
-  Xty <- numeric(k)
   okrow <- stats::complete.cases(Z, y)
-  added <- s0 - 1L
-  out <- matrix(NA_real_, length(us), 4L)
-  for (m in seq_along(us)) {
-    u <- us[m]
-    while (added < u - h) {
-      added <- added + 1L
-      if (okrow[added]) {
-        xr <- c(1, Z[added, ])
-        XtX <- XtX + tcrossprod(xr)
-        Xty <- Xty + xr * y[added]
-      }
-    }
-    n_now <- sum(okrow[s0:(u - h)])
-    cf <- if (n_now >= 2L * k) tryCatch(solve(XtX, Xty), error = function(e) NULL) else NULL
-    if (is.null(cf) || any(!is.finite(cf))) {
-      rows <- s0:(u - h)
-      rows <- rows[okrow[rows]]
-      X <- cbind(1, Z[rows, , drop = FALSE])
-      if (!nrow(X)) .ismi_stop(fn, "no complete estimation rows for forecast row ", u, ".")
-      cf <- qr.coef(qr(X), y[rows])
-      cf[is.na(cf)] <- 0
-    }
-    out[m, ] <- c(u, u - h - s0 + 1L, sum(c(1, Z[u, ]) * cf), y[u])
-  }
-  data.table::data.table(u = as.integer(out[, 1L]), date = D$date[out[, 1L]], N = as.integer(out[, 2L]), f = out[, 3L],
-                         y = out[, 4L])
+  okrow[seq_len(s0 - 1L)] <- FALSE
+  if (!any(okrow[seq_len(us[1L] - h)])) .ismi_stop(fn, "no complete estimation rows for forecast row ", us[1L], ".")
+  F <- .ismi_oos_ols_fit(Z, matrix(y), okrow, s0, us, h)
+  data.table::data.table(u = as.integer(us), date = D$date[us], N = as.integer(us - h - s0 + 1L), f = F[, 1L],
+                         y = y[us])
+}
+
+# Forecasts of .ismi_oos_ols_cpp for the outcome columns of Y (Y[s, ] = outcome of row s), the predictors centred on
+# their complete rows first (forecasts with an intercept do not change, and the normal equations are better
+# conditioned).
+.ismi_oos_ols_fit <- function(Z, Y, okrow, s0, us, h) {
+  Z <- as.matrix(Z)
+  storage.mode(Z) <- "double"
+  if (ncol(Z) && any(okrow)) Z <- sweep(Z, 2L, colMeans(Z[okrow, , drop = FALSE]))
+  Y <- as.matrix(Y)
+  storage.mode(Y) <- "double"
+  .ismi_oos_ols_cpp(Z, Y, as.logical(okrow), as.integer(s0), as.integer(us), as.integer(h))
 }
 
 #' @rdname ismi_oos_ols

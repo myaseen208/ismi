@@ -68,7 +68,7 @@ t_cpp <- system.time(r <-
 c(lm_seconds = t_lm, package_seconds = t_cpp,
   max_abs_difference = max(abs(a[t_idx, , ] - r$tail[t_idx, , ])))
           lm_seconds    package_seconds max_abs_difference 
-        1.766000e+00       5.000000e-03       1.509903e-14
+        2.131000e+00       4.000000e-03       2.309264e-14
 ```
 
 The residuals agree to rounding error.
@@ -84,7 +84,7 @@ system.time(xb <-
     , start  = "1969-01-01"
     ))
      user  system elapsed 
-    0.154   0.010   0.116
+    0.130   0.015   0.109
 system.time(
   ismi(
       prices    = ismi_us_pce
@@ -93,7 +93,7 @@ system.time(
     , start     = "1969-01-01"
     ))
      user  system elapsed 
-    1.006   0.033   0.761
+    0.909   0.035   0.725
 system.time(
   ismi(
       prices      = ismi_us_pce
@@ -101,10 +101,10 @@ system.time(
     , start       = "1969-01-01"
     ))
      user  system elapsed 
-    0.345   0.000   0.179
+    0.237   0.000   0.126
 system.time(for (k in 2:5) ismi_variant(xb, k = k))
      user  system elapsed 
-    0.029   0.000   0.029
+    0.028   0.006   0.034
 ```
 
 For comparison, a direct implementation in R (one
@@ -150,10 +150,10 @@ if (requireNamespace("sandwich", quietly = TRUE)) {
   print(cbind(package = f$coef$se, sandwich = unname(s)))
 }
           package   sandwich
-  [1,] 0.50158895 0.50158895
-  [2,] 0.09610056 0.09610056
-  [3,] 0.70769095 0.70769095
-  [4,] 0.08823291 0.08823291
+  [1,] 0.50158817 0.50158817
+  [2,] 0.09610070 0.09610070
+  [3,] 0.70769233 0.70769233
+  [4,] 0.08823263 0.08823263
 ```
 
 ## 5 Ridge regression

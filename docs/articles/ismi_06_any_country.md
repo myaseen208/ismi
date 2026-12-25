@@ -279,13 +279,13 @@ data.table(
   )
             option         sd correlation_w_paper      latest
             <char>      <num>               <num>       <num>
-  1:         paper 0.22186162           1.0000000 -0.19607602
-  2:     expanding 0.27375676           0.6268009 -0.16820488
-  3:        ar_bic 0.19389851           0.9397451 -0.17551835
-  4:         trend 0.24214059           0.2976459 -0.46671695
-  5: three_of_four 0.34899745           0.9070652 -0.30074224
-  6:  size_half_sd 0.08738959           0.7900986  0.03218516
-  7: equal_weights 0.18146304           0.9098506 -0.01666667
+  1:         paper 0.22186211           1.0000000 -0.19607602
+  2:     expanding 0.27375729           0.6268024 -0.16820488
+  3:        ar_bic 0.19389972           0.9397498 -0.17551835
+  4:         trend 0.24214059           0.2976436 -0.46671695
+  5: three_of_four 0.34900023           0.9070661 -0.30074224
+  6:  size_half_sd 0.08738959           0.7901032  0.03218516
+  7: equal_weights 0.18146532           0.9098553 -0.01666667
 ```
 
 Autoregressive benchmarks of different orders give similar indices, and
@@ -412,23 +412,29 @@ evq <-
 ismi_interpret(
     x = evq
   )
-  The index predicts inflation at 1 of 3 horizons in sample (positive and significant at 5%).
+  The index predicts inflation at 1 of 3 horizons in sample (positive and
+  significant at 5%).
   
   Findings:
-    Horizon 4 quarters, with controls: coefficient 1.82 (s.e. 1.53, p = 0.233, n = 36).
-    Horizon 8 quarters, with controls: coefficient 6.86 (s.e. 2.70, p = 0.011, n = 32).
-    Horizon 12 quarters, with controls: coefficient -3.30 (s.e. 2.28, p = 0.147, n = 28).
-    Price level after a one-standard-deviation index surprise: peak -2.25% at horizon 10 (90% band
-    -3.76 to -0.74).
+    Horizon 4 quarters, with controls: coefficient 1.82 (s.e. 1.53, p = 0.233, n
+    = 36).
+    Horizon 8 quarters, with controls: coefficient 6.86 (s.e. 2.70, p = 0.011, n
+    = 32).
+    Horizon 12 quarters, with controls: coefficient -3.30 (s.e. 2.28, p = 0.147,
+    n = 28).
+    Price level after a one-standard-deviation index surprise: peak -2.25% at
+    horizon 10 (90% band -3.76 to -0.74).
     Out of sample (OLS) the index lowers the RMSFE in 0 of 1 comparisons.
   
   Cautions:
     Few out-of-sample forecasts: the comparisons are imprecise.
-    Overlapping horizons make the effective sample much smaller than the number of periods.
+    Overlapping horizons make the effective sample much smaller than the number
+    of periods.
   
-  In-sample coefficients are from Newey-West regressions on a common sample; the out-of-sample
-  comparisons use expanding windows, so only data available at each date enter a forecast. A ratio
-  below 1 (OLS) or a negative change (ridge) favours the index.
+  In-sample coefficients are from Newey-West regressions on a common sample; the
+  out-of-sample comparisons use expanding windows, so only data available at each
+  date enter a forecast. A ratio below 1 (OLS) or a negative change (ridge)
+  favours the index.
 ```
 
 The simulated data have no economic content; the point is that the same

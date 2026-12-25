@@ -198,23 +198,25 @@ x
 ismi_interpret(
     x = x
   )
-  In Nov 2026 the index is -0.06: downward momentum in category inflation (percentile 70 of its
-  history).
+  In Nov 2026 the index is -0.06: downward momentum in category inflation
+  (percentile 70 of its history).
   
   Findings:
-    8% of the basket is in a run of positive shocks and 14% in a run of negative shocks.
+    8% of the basket is in a run of positive shocks and 14% in a run of negative
+    shocks.
     A year earlier the index was -0.04, so it has fallen by 0.02.
     Over Jul 2018 to Nov 2026 it averaged -0.14 and ranged from -0.51 to 0.14.
-    Category-months in runs: 0.061 positive and 0.190 negative, against 0.125 each with independent
-    shocks.
+    Category-months in runs: 0.061 positive and 0.190 negative, against 0.125
+    each with independent shocks.
   
   Cautions:
-    The index covers only 8.4 years; tests of its forecasting value will be imprecise.
+    The index covers only 8.4 years; tests of its forecasting value will be
+    imprecise.
   
-  The index is the share of the basket whose inflation has come in above its own benchmark in each of
-  the last k periods, minus the share that has come in below. It runs from -1 to 1; values near zero
-  mean no common direction. It measures how widespread persistent surprises are, not how large they
-  are.
+  The index is the share of the basket whose inflation has come in above its own
+  benchmark in each of the last k periods, minus the share that has come in
+  below. It runs from -1 to 1; values near zero mean no common direction. It
+  measures how widespread persistent surprises are, not how large they are.
 ```
 
 On the 2015-16 base alone there are two choices. A five-year rolling
@@ -361,23 +363,29 @@ ev <-
 ismi_interpret(
     x = ev
   )
-  The index predicts inflation at 1 of 2 horizons in sample (positive and significant at 5%).
+  The index predicts inflation at 1 of 2 horizons in sample (positive and
+  significant at 5%).
   
   Findings:
-    Horizon 6 months, with controls: coefficient 1.99 (s.e. 0.82, p = 0.015, n = 95).
-    Horizon 12 months, with controls: coefficient 3.13 (s.e. 1.72, p = 0.069, n = 89).
-    Price level after a one-standard-deviation index surprise: peak -0.38% at horizon 22 (90% band
-    -1.21 to +0.44).
+    Horizon 6 months, with controls: coefficient 1.99 (s.e. 0.82, p = 0.015, n =
+    95).
+    Horizon 12 months, with controls: coefficient 3.13 (s.e. 1.72, p = 0.069, n =
+    89).
+    Price level after a one-standard-deviation index surprise: peak -0.38% at
+    horizon 22 (90% band -1.21 to +0.44).
     Out of sample (OLS) the index lowers the RMSFE in 2 of 2 comparisons.
-    Ridge: adding the index changes the RMSFE by -6.4% on average; against the random walk +6.1%.
+    Ridge: adding the index changes the RMSFE by -6.4% on average; against the
+    random walk +6.1%.
   
   Cautions:
     Few out-of-sample forecasts: the comparisons are imprecise.
-    Overlapping horizons make the effective sample much smaller than the number of periods.
+    Overlapping horizons make the effective sample much smaller than the number
+    of periods.
   
-  In-sample coefficients are from Newey-West regressions on a common sample; the out-of-sample
-  comparisons use expanding windows, so only data available at each date enter a forecast. A ratio
-  below 1 (OLS) or a negative change (ridge) favours the index.
+  In-sample coefficients are from Newey-West regressions on a common sample; the
+  out-of-sample comparisons use expanding windows, so only data available at each
+  date enter a forecast. A ratio below 1 (OLS) or a negative change (ridge)
+  favours the index.
 ismi_table(
     x         = ev
   , component = "insample"

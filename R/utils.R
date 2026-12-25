@@ -4,7 +4,8 @@
 #' @importFrom stats sd
 NULL
 
-utils::globalVariables(c(".", ".N", "line", "desc", "date", "value", "LineNumber", "LineDescription", "SeriesCode",
+utils::globalVariables(c("avg", "z", "p_gw", "p_gw_rw", "sel",
+                         ".", ".N", "line", "desc", "date", "value", "LineNumber", "LineDescription", "SeriesCode",
                          "TimePeriod", "DataValue", "row", "n_kids", "in_tree", "transparent", "depth", "selected",
                          "h", "b", "se", "S_pos", "S_neg", "ISMI", "pi12", "series", "group", "var", "code", "item",
                          "weight", "index", "area", "p_pce", "lower", "upper", "lower1", "upper1", "source_month", "n",
@@ -231,4 +232,14 @@ ismi_to_grid <- function(d, grid, freq = c("month", "quarter"), agg = c("mean", 
   } else {
     format(d, "%b %Y")
   }
+}
+
+# Package state. `obs_w` holds the time weights of the block-weighted bootstrap while ismi_block_bootstrap() refits
+# the index; everywhere else it is NULL and the benchmark fits are unweighted.
+.ismi_state <- new.env(parent = emptyenv())
+.ismi_state$obs_w <- NULL
+
+.ismi_obs_weights <- function(n) {
+  w <- .ismi_state$obs_w
+  if (is.null(w) || length(w) != n) numeric(0) else as.numeric(w)
 }

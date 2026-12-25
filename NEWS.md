@@ -9,13 +9,27 @@ First release.
   expenditure, basket, equal or custom weights with a chosen delay (`ismi_weights()`). The defaults reproduce the
   paper.
 * The benchmarks are fitted in compiled code (Rcpp), in parallel over categories (OpenMP;
-  `options(ismi.threads = )`); the US panel of the paper takes a fraction of a second.
+  `options(ismi.threads = )`). Rolling and expanding windows are updated by adding the new month and dropping the
+  oldest, so a step costs the same whatever the window length; the US panel of the paper takes under a tenth of a
+  second.
+* The out-of-sample least-squares forecasts run in C++, and the bootstrap of footnote 20 fits all its draws in one
+  pass per model (one factorization per date for every draw).
 * The residuals of every window are kept, so `ismi_variant()`, `ismi_by_group()` and `ismi_run_shares()` change the
   run rule, weighting or grouping without refitting; `ismi_aggregate()` applies the method to one series.
 * `ismi_evaluate()` runs the tests of the paper in one call: in-sample forecast regressions with Newey-West standard
   errors (`ismi_insample()`, `ismi_ols()`), local projections (`ismi_lp_price()`, `ismi_lp_shock()`), and
   expanding-window least-squares and ridge forecasts with a recursively chosen penalty and Diebold-Mariano tests
   (`ismi_oos_compare()`, `ismi_oos_table()`). `ismi_interpret()` puts an index or an evaluation in sentences.
+* The robustness checks of the paper: `ismi_block_bootstrap()` re-estimates every category model with random block
+  weights, rebuilds the index and gives basic and percentile intervals for its in-sample coefficient (footnote 16;
+  the benchmark fits accept time weights in the compiled code for this); `ismi_oos_bootstrap()` gives bootstrap p
+  values for the out-of-sample least-squares gains from data simulated under the model without the index
+  (footnote 20); `ismi_oos_average()` averages the RMSFE changes over lag orders with delta-method tests (Table A7).
+* Two extensions that are not in the paper, labelled as such everywhere: adaptive lasso forecasts with a recursively
+  chosen penalty and the share of dates at which the index is kept (`ismi_alasso_paths()`, `ismi_alasso_select()`,
+  `method = "alasso"` in `ismi_oos_compare()`, `ismi_oos_average()` and `ismi_evaluate()`; coordinate descent in C++),
+  and the Giacomini-White test of conditional predictive ability (`ismi_gw_test()`; columns `p_gw` and `p_gw_rw` of
+  `ismi_oos_compare()`, `test = "gw"` in `ismi_oos_table()`).
 * Theory: exact probabilities of runs of same-signed Gaussian AR(1) shocks for any run length
   (`ismi_run_probability()`), the restricted AR(2) (`ismi_ar2()`), simulated panels (`ismi_simulate()`).
 * Data tools: hierarchy inference and level selection (`ismi_infer_hierarchy()`, `ismi_select_level()`); predictors

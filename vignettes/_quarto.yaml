@@ -11,11 +11,6 @@ knitr:
   opts_chunk:
     R.options:
       width: 80
-date: last-modified
-# PDF settings for the *_pdf.qmd vignettes (top-level keys that HTML output ignores)
-papersize: a4
-geometry:
-  - margin=2.3cm
-pdf-engine: xelatex
-toc: true
-number-sections: true
+date: now
+date-format: "YYYY-MM-DD HH:mm"
+# the PDF versions get their own style from tools/render-pdf.R

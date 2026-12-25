@@ -98,11 +98,14 @@ ismi_app_object <- function() {
             "Build the index on the Index page first."
           , "Pick the predictors: those that come with the data (US and simulated), or upload a file with a date column."
           , "Choose the price level and the controls; the page proposes those of the paper when it finds them."
-          , "Tick the tests. The ridge forecasts are the slowest; leave them out for a quick look."
+          , "Tick the tests. The ridge and adaptive lasso forecasts are the slowest; leave them out for a quick look."
+          , "Choose whether the stars mark Diebold-Mariano (the paper) or Giacomini-White p values."
           , "Press <b>Evaluate</b>.")
       , read  = c(
             "In-sample: coefficients with Newey-West errors; ** is p &lt; 0.05, * is p &lt; 0.10."
-          , "Out of sample: ratios of forecast errors below 1, or gains above 0, mean the index helps; stars mark the Diebold-Mariano test."
+          , "Out of sample: ratios of forecast errors below 1, or negative percentage changes, mean the index helps; stars mark the chosen test."
+          , "Adaptive lasso is an extension beyond the paper; the tables add how often it keeps the index."
+          , "The bootstrap checks of the paper (footnotes 16 and 20, Table A7) take minutes; run them from R, see the Code tab."
           , "Plot: the response of the price level to a one-standard-deviation change in the index, with a 90 percent band.")
       , tip   = "Leave the horizons and initial windows blank to use those of the paper, scaled to the frequency of your data."
       )
@@ -119,7 +122,8 @@ ismi_app_object <- function() {
 .ismi_app_terms <- function() {
   data.frame(
       text = c("ISMI_t", "S+_t, S-_t", "benchmark", "run length k", "k of m", "size threshold", "weight delay",
-               "Newey-West", "local projection", "RMSFE ratio", "Diebold-Mariano")
+               "Newey-West", "local projection", "RMSFE ratio", "Diebold-Mariano",
+               "Giacomini-White", "adaptive lasso")
     , meaning = c(
           "Inflation Shock Momentum Index: S+_t minus S-_t."
         , "Weighted share of the basket with upward (downward) momentum in period t."
@@ -131,8 +135,10 @@ ismi_app_object <- function() {
         , "Standard errors robust to autocorrelation of overlapping forecast errors."
         , "Regression of the price level h periods ahead on the index, one per horizon (Jorda 2005)."
         , "Root mean squared forecast error with the index over that without it."
-        , "Test of equal forecast accuracy of two forecasts.")
-    , argument = c("", "", "benchmark", "k", "rule, m", "min_size", "weight_lag", "", "", "", "")
+        , "Test of equal forecast accuracy of two forecasts."
+        , "Test of equal accuracy given what was known at the forecast date (an extension, not in the paper)."
+        , "Penalized forecasts that can drop the index entirely; 'kept' is the share of dates it stays in (an extension).")
+    , argument = c("", "", "benchmark", "k", "rule, m", "min_size", "weight_lag", "", "", "", "", "test", "method = \"alasso\"")
     )
 }
 
@@ -217,15 +223,19 @@ ismi_app_object <- function() {
         , sel("e_octrl", "Controls (out of sample)", multiple = TRUE)
         , .ismi_sec("Tests")
         , shiny::checkboxGroupInput("e_parts", NULL, c(`In-sample regressions` = "insample", `Local projections` = "lp",
-                                                      `Out-of-sample OLS` = "ols", `Out-of-sample ridge (slower)` = "ridge"),
+                                                      `Out-of-sample OLS` = "ols", `Out-of-sample ridge (slower)` = "ridge",
+                                                      `Adaptive lasso (extension, slower)` = "alasso"),
                                     selected = c("insample", "lp", "ols"))
+        , shiny::radioButtons("e_test", .ismi_lab("Stars in the out-of-sample tables", "Diebold-Mariano is the test of the paper; Giacomini-White (conditional) is an extension."),
+                              c(`Diebold-Mariano` = "dm", `Giacomini-White` = "gw"), inline = TRUE)
         , bslib::accordion(id = NULL, open = FALSE, bslib::accordion_panel("Horizons and windows",
               shiny::textInput("e_h", .ismi_lab("In-sample horizons (periods)", "Separated by commas. Blank: those of the paper."), "")
             , shiny::textInput("e_init", .ismi_lab("Initial windows (periods)", "First estimation windows of the out-of-sample forecasts. Blank: those of the paper."), "")))
         , go("e_run", "Evaluate", "scale-balanced"))
         , .ismi_result_tabs("ev", plots = c(`Local projections` = "lp"),
                             tables = c(`In-sample` = "insample", OLS = "ols", `Ridge vs without` = "ridge",
-                                       `Ridge vs random walk` = "ridge_rw", Projections = "lp")))
+                                       `Ridge vs random walk` = "ridge_rw", `Adaptive lasso vs without` = "alasso",
+                                       `Adaptive lasso vs random walk` = "alasso_rw", Projections = "lp")))
     , bslib::nav_panel("Guide", value = "Guide", icon = shiny::icon("book-open"),
                        .ismi_guide_page(h, .ismi_app_terms(), .ismi_export_note()))
     , bslib::nav_panel("References", value = "References", icon = shiny::icon("quote-right"),
@@ -412,18 +422,17 @@ ismi_app_object <- function() {
              names(tb)[1L] <- "Term"
              tb
            },
-           ols = if (is.null(x$oos) || !any(x$oos$method == "ols")) data.frame(note = "not run") else
-             ismi_oos_table(x$oos, "ols"),
-           ridge = if (is.null(x$oos) || !any(x$oos$method == "ridge")) data.frame(note = "not run") else
-             ismi_oos_table(x$oos, "ridge", "vs_without"),
-           ridge_rw = if (is.null(x$oos) || !any(x$oos$method == "ridge")) data.frame(note = "not run") else
-             ismi_oos_table(x$oos, "ridge", "vs_rw"),
+           ols = .ismi_app_oos(x, "ols", "vs_without", input$e_test),
+           ridge = .ismi_app_oos(x, "ridge", "vs_without", input$e_test),
+           ridge_rw = .ismi_app_oos(x, "ridge", "vs_rw", input$e_test),
+           alasso = .ismi_app_oos(x, "alasso", "vs_without", input$e_test),
+           alasso_rw = .ismi_app_oos(x, "alasso", "vs_rw", input$e_test),
            lp = if (is.null(x$lp)) data.frame(note = "not run") else x$lp)
   }, function(x, w) {
     if (is.null(x$lp)) return(ggplot2::ggplot() + ggplot2::labs(title = "Local projections were not run"))
     ismi_plot_irf(x$lp, "Price level (percent)", paste0("Horizon (", x$settings$freq, "s)"))
   }, function() .ismi_app_code_eval(input, dat()), plots = "lp",
-  tables = c("insample", "ols", "ridge", "ridge_rw", "lp"),
+  tables = c("insample", "ols", "ridge", "ridge_rw", "alasso", "alasso_rw", "lp"),
   empty = "Build the index on the Index page, pick the predictors and tests on the left, and press <b>Evaluate</b>.")
 
   output$about <- shiny::renderText(paste(
@@ -563,9 +572,31 @@ ismi_app_object <- function() {
                         "    , horizons     = %s\n    , oos_init     = %s\n    , parts        = %s\n    )\n",
                         "ev\nismi_interpret(\n    x = ev\n  )\n",
                         "# the in-sample regressions as a table with booktabs rules\n",
-                        "ismi_table(\n    x         = ev\n  , component = \"insample\"\n  , format    = \"latex\"\n  )\n"),
+                        "ismi_table(\n    x         = ev\n  , component = \"insample\"\n  , format    = \"latex\"\n  )\n",
+                        "# the out-of-sample OLS table with %s stars\n",
+                        "ismi_oos_table(\n    oos    = ev$oos\n  , method = \"ols\"\n  , what   = \"vs_without\"\n  , test   = \"%s\"\n  )\n",
+                        "# block-weighted bootstrap of footnote 16 (slow: refits the index B times)\n",
+                        "bb <-\n  ismi_block_bootstrap(\n      x        = x\n    , data     = ev$data\n",
+                        "    , target   = \"%s\"\n    , controls = %s\n    , block    = 60\n    , B        = 199\n    )\n",
+                        "bb\n"),
                  input$e_price, q(setdiff(input$e_ctrl, input$e_price)),
                  if (identical(input$e_src, "data") && identical(d$source, "us")) "pi12" else "infl_yoy",
                  q(setdiff(input$e_octrl, input$e_price)),
-                 n(.ismi_app_nums(input$e_h)), n(.ismi_app_nums(input$e_init)), q(input$e_parts)))
+                 n(.ismi_app_nums(input$e_h)), n(.ismi_app_nums(input$e_init)), q(input$e_parts),
+                 if (identical(input$e_test, "gw")) "Giacomini-White" else "Diebold-Mariano",
+                 input$e_test %or% "dm",
+                 if (identical(input$e_src, "data") && identical(d$source, "us")) "pi12" else "infl_yoy",
+                 q(setdiff(input$e_ctrl, input$e_price))))
+}
+
+.ismi_app_oos <- function(x, method, what, test) {
+  if (is.null(x$oos) || !any(x$oos$method == method)) return(data.frame(note = "not run"))
+  tb <- ismi_oos_table(x$oos, method, what, if (identical(test, "gw")) "gw" else "dm")
+  if (method == "alasso") {
+    keep <- x$oos$method == "alasso"
+    o <- data.table::as.data.table(x$oos)[keep]
+    k <- data.table::dcast(o, n_init + lags ~ h, value.var = "sel")
+    tb$kept <- apply(as.matrix(k[, -(1:2)]), 1L, function(v) sprintf("%.0f%%", 100 * mean(v, na.rm = TRUE)))
+  }
+  tb
 }

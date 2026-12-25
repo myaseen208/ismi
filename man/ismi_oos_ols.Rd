@@ -39,10 +39,10 @@ At each forecast month \eqn{u}{u} the model \eqn{\pi_{s+h} = c + \beta^\top Z_s 
 is estimated on the pairs \eqn{(Z_s, \pi_{s+h})}{(Z[s], pi[s + h])}, \eqn{s = s_0, \dots, u - h}{s = s0..u - h}, so
 every outcome used is observed at \eqn{u}{u}, and the forecast is \eqn{\hat\pi_{u+h|u} = \hat c + \hat\beta^\top
 Z_u}{pi-hat[u + h | u] = c-hat + beta-hat' Z[u]}. The estimation window expands one month at a time; the cross
-products are updated by one row per month instead of refitting, so the whole path costs about one fit. Rows with
-a missing value are skipped. While the window has fewer than twice as many pairs as coefficients (where the normal
-equations are poorly conditioned), or when it is rank deficient, the fit uses pivoted QR, with dropped coefficients
-set to zero.
+products are updated by one row per month instead of refitting (in C++), so the whole path costs about one fit.
+Rows with a missing value are skipped. The predictors are centred before the fit, and the normal equations are
+solved by a Cholesky factor that drops a column collinear with earlier ones (coefficient zero), as pivoted QR
+does.
 }
 \examples{
 sim <- ismi_simulate(n_months = 360, n_categories = 20, seed = 1)

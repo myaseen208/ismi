@@ -18,9 +18,13 @@ Which table of a result is used:
 - an evaluation from
   [`ismi_evaluate`](https://myaseen208.com/ismi/reference/ismi_evaluate.md):
   `"insample"` (default; the regression table), `"ols"`, `"ridge"`,
-  `"ridge_rw"`
+  `"ridge_rw"`, `"alasso"`, `"alasso_rw"`
   ([`ismi_oos_table`](https://myaseen208.com/ismi/reference/ismi_oos_table.md))
   or `"lp"`;
+
+- a bootstrap from
+  [`ismi_block_bootstrap`](https://myaseen208.com/ismi/reference/ismi_block_bootstrap.md):
+  its table of intervals;
 
 - a regression table from
   [`ismi_reg_table`](https://myaseen208.com/ismi/reference/ismi_reg_table.md),
